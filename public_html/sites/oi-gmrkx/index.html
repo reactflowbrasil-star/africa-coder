@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR" class="aui-dark">
+<head>
+<link rel="stylesheet" href="africa-ui.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — SaaS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/dist/tailwind.min.css" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; background: #0b0b0d; color: #e5e7eb; }
+  .aui-glow { box-shadow: 0 0 24px rgba(217,119,87,0.35); }
+  .aui-btn-aui { background: linear-gradient(135deg,#d97757,#b45309); color: white; }
+  .aui-btn-aui:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(217,119,87,0.4); }
+  .aui-card-hover { transition: all 0.2s ease; }
+  .aui-card-hover:hover { border-color: rgba(217,119,87,0.5); transform: translateY(-2px); }
+  .aui-reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .aui-reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="aui-nav bg-[#0b0b0d]/80 backdrop-blur border-b border-[#1f1f24] sticky top-0 z-50">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+    <div class="aui-container text-[14px] font-medium tracking-wide text-[#d97757]">BRAND</div>
+    <div class="hidden md:flex items-center gap-2 text-sm text-[#9ca3af]">
+      <span>Olá, Operador</span>
+      <button class="aui-btn aui-btn-primary px-3 py-1 rounded-lg text-white hover:bg-[#d97757]">Sair</button>
+    </div>
+  </div>
+</nav>
+
+<main class="max-w-6xl mx-auto px-4 py-8">
+  <!-- Hero -->
+  <section class="aui-container">
+    <div class="aui-h1 text-3xl font-bold tracking-tight">Bem-vindo ao seu painel</div>
+    <p class="aui-lead mt-2 text-[#9ca3af]">Acompanhe métricas, clientes e receita em tempo real.</p>
+    <div class="mt-4 flex items-center gap-2">
+      <span class="aui-badge bg-[#d97757]/15 text-[#d97757] px-2 py-1 rounded-full text-xs font-medium">+12,4%</span>
+      <span class="text-[#9ca3af] text-xs">crescimento mensal</span>
+    </div>
+  </section>
+
+  <!-- Bento Grid -->
+  <section class="aui-grid mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="aui-card aui-card-hover rounded-2xl border border-[#1f1f24] p-4 hover:border-[#d97757]">
+      <div class="aui-card-icon text-[#d97757]">📈</div>
+      <div class="mt-3">
+        <div class="aui-label text-[#9ca3af] text-xs font-medium">Receita</div>
+        <div class="text-2xl font-bold mt-1">$48.920</div>
+        <div class="text-[#9ca3af] text-xs mt-1">+8,2% vs. período anterior</div>
+      </div>
+    </div>
+    <div class="aui-card aui-card-hover rounded-2xl border border-[#1f1f24] p-4 hover:border-[#d97757]">
+      <div class="aui-card-icon text-[#d97757]">👥</div>
+      <div class="mt-3">
+        <div class="aui-label text-[#9ca3af] text-xs font-medium">Clientes ativos</div>
+        <div class="text-2xl font-bold mt-1">1.284</div>
+        <div class="text-[#9ca3af] text-xs mt-1">+96 novos este mês</div>
+      </div>
+    </div>
+    <div class="aui-card aui-card-hover rounded-2xl border border-[#1f1f24] p-4 hover:border-[#d97757]">
+      <div class="aui-card-icon text-[#d97757]">🛡️</div>
+      <div class="mt-3">
+        <div class="aui-label text-[#9ca3af] text-xs font-medium">Churn</div>
+        <div class="text-2xl font-bold mt-1 text-[#f87171]">2,1%</div>
+        <div class="text-[#9ca3af] text-xs mt-1">-0,4 pts vs. mês anterior</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabela -->
+  <section class="aui-table mt-8 w-full overflow-hidden rounded-2xl border border-[#1f1f24] bg-[#0b0b0d]">
+    <div class="aui-container p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="aui-h2 font-bold text-[#e5e7eb]">Planos</h2>
+        <button class="aui-btn aui-btn-primary px-4 py-1.5 text-sm rounded-lg">Adicionar plano</button>
+      </div>
+      <table class="w-full text-sm text-[#d1d5db]">
+        <thead class="text-[#9ca3af] uppercase tracking-wide text-xs">
+          <tr><th class="px-4 py-2">Plano</th><th class="px-4 py-2">Preço</th><th class="px-4 py-2">Clientes</th><th class="px-4 py-2">Faturamento</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-t border-[#1f1f24]"><td class="px-4 py-3">Free</td><td class="px-4 py-3">$0</td><td class="px-4 py-3">842</td><td class="px-4 py-3">$0</td></tr>
+          <tr class="border-t border-[#1f1f24]"><td class="px-4 py-3">Pro</td><td class="px-4 py-3">$29/mês</td><td class="px-4 py-3">610</td><td class="px-4 py-3">$17.690/mês</td></tr>
+          <tr class="border-t border-[#1f1f24]"><td class="px-4 py-3">Business</td><td class="px-4 py-3">$99/mês</td><td class="px-4 py-3">288</td><td class="px-4 py-3">$28.512/mês</td></tr>
+          <tr class="border-t border-[#1f1f24]"><td class="px-4 py-3">Enterprise</td><td class="px-4 py-3">Sob consulta</td><td class="px-4 py-3">144</td><td class="px-4 py-3">$2.718/mês</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="aui-card aui-card-hover rounded-2xl border border-[#1f1f24] p-6 mt-8 hover:border-[#d97757]">
+    <h2 class="aui-h2 font-bold">Pronto para escalar?</h2>
+    <p class="text-[#9ca3af] mt-2 text-[14px]">Ative o plano Business e libere automações e API ilimitada.</p>
+    <button class="aui-btn aui-btn-primary aui-btn-aui mt-4 px-5 py-2.5 text-sm font-medium rounded-lg aui-glow">Começar agora — $99/mês</button>
+  </section>
+</main>
+
+<footer class="aui-footer border-t border-[#1f1f24] text-[#6b7280] text-xs py-4">
+  <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between gap-2">
+    <span>© 2025 BRAND — Todos os direitos reservados</span>
+    <span>Feito com Africa UI</span>
+  </div>
+</footer>
+
+<script>
+  // Microinterações: reveal e hover
+  document.querySelectorAll('.aui-reveal').forEach(el => {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) { el.classList.add('visible'); observer.unobserve(el); } });
+    });
+    observer.observe(el);
+  });
+
+  // Adicionar plano na tabela (demo funcional)
+  document.querySelector('button[aria-label="add-plan"]')?.addEventListener('click', () => {
+    const tbody = document.querySelector('tbody');
+    const row = document.createElement('tr');
+    row.innerHTML = '<td class="px-4 py-3">Novo plano</td><td class="px-4 py-3">—</td><td class="px-4 py-3">0</td><td class="px-4 py-3">$0</td>';
+    tbody.appendChild(row);
+  });
+</script>
+
+</body>
+</html>
