@@ -24,6 +24,7 @@ VIBE_FILES = [
     "coder/vibe.php",
     "coder/integrations.php",
     "coder/voice-input.js",
+    "coder/thinking-orb.js",
     "sites/.htaccess",
     "sites/_shared/africa-ui.css",
 ]

@@ -983,6 +983,7 @@
         <button class="api-btn" id="btnShareChat" title="Compartilhar conversa">🔗 Compartilhar</button>
         <button class="api-btn" id="btnOpenGh">🐙 GitHub</button>
         <button class="api-btn" id="btnPreview" title="Preview ao vivo + publicação automática">⧉ Preview</button>
+        <button class="api-btn" id="btnOpenOrb" title="Assistente rápido (orbe)">✦ Orb</button>
         <button class="api-btn" id="btnOpenIntegrations" title="Integrações, MCPs e banco de dados">🔌 Integrações</button>
         <button class="api-btn" id="btnOpenSkills">⚡ Skills & Plugins</button>
         <button class="api-btn" id="btnOpenApi">⚙ API</button>
@@ -1091,6 +1092,8 @@
 </div>
 
 <!-- Modal Login / Cadastro (SQL) -->
+<div id="orbHost"></div>
+
 <div class="modal-bg" id="authModal" style="z-index:120;">
   <div class="modal auth-card">
     <div class="auth-brand">
@@ -1363,6 +1366,7 @@
 </div>
 
 <script src="voice-input.js"></script>
+<script src="thinking-orb.js"></script>
 <script>
 const app = document.getElementById('app');
 const sidebar = document.getElementById('sidebar');
@@ -3867,6 +3871,52 @@ introSplash.onclick = finishIntro;
   }
   const pvRefine = document.getElementById('pvRefine');
   if (pvRefine) pvRefine.addEventListener('click', refine21);
+
+  // === Orbe de pensamento (MorphOrb) ===
+  if (window.ThinkingOrb && document.getElementById('orbHost')) {
+    const orb = new window.ThinkingOrb({
+      host: document.getElementById('orbHost'),
+      minThinkMs: 2600,
+      onSubmit: async function (text) {
+        if (location.hash === '#orb-demo') {
+          return new Promise(function (r) {
+            setTimeout(function () {
+              r('O orbe transforma a pílula em esfera, pensa em silêncio e devolve a resposta num cartão.');
+            }, 1800);
+          });
+        }
+        const headers = apiHeaders();
+        const model = isAdminUser() ? modelSelect.value : resolveProfileModel();
+        const resp = await fetch('api.php?p=/v1/chat/completions', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({
+            model: model,
+            messages: [
+              { role: 'system', content: 'Responda em português do Brasil, em no máximo 3 frases curtas e diretas, sem markdown.' },
+              { role: 'user', content: text }
+            ],
+            max_tokens: 220,
+            temperature: 0.4,
+            stream: false
+          })
+        });
+        if (!resp.ok) throw new Error('Falha na API');
+        const data = await resp.json();
+        const msg = data.choices && data.choices[0] && data.choices[0].message;
+        return (msg && msg.content) || '';
+      }
+    });
+    const btnOrb = document.getElementById('btnOpenOrb');
+    if (btnOrb) btnOrb.addEventListener('click', function () { orb.open(); });
+    if (location.hash === '#orb-demo') {
+      setTimeout(function () {
+        orb.open();
+        setTimeout(function () { orb.start('Como funciona o orbe?'); }, 700);
+      }, 600);
+    }
+    window.__orb = orb;
+  }
 
   // === Ditado por voz (GlyphMoundVoiceInput) ===
   if (window.GlyphMoundVoiceInput && document.getElementById('voiceHost')) {

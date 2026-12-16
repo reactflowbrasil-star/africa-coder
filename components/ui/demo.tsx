@@ -1,7 +1,11 @@
 "use client"
 
-import GlyphMoundVoiceInput from "@/components/ui/glyph-mound-voice-input"
+import MorphOrb from "@/components/ui/ai-thiking-orb-and-input"
 
-export default function Demo() {
-  return <GlyphMoundVoiceInput variant="glyph" />
+export default function DemoOne() {
+  return (
+    <div className="relative min-h-screen w-full bg-neutral-950">
+      <MorphOrb />
+    </div>
+  )
 }
