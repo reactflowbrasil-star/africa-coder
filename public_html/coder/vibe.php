@@ -52,6 +52,7 @@ $cfg = [
     'github_branch' => (string) vibe_cfg('github_branch', 'main'),
     'sites_dir'     => rtrim((string) vibe_cfg('sites_dir', $root . '/sites'), '/'),
     'base_url'      => rtrim((string) vibe_cfg('base_url', 'https://agenciaafrica.com.br/stream/sites'), '/'),
+    'repo_sites_path' => trim((string) vibe_cfg('repo_sites_path', 'public_html/sites'), '/'),
 ];
 
 if (!is_dir($dataDir)) {
@@ -482,8 +483,7 @@ function vibe_publish(string $root, string $slug, string $name, array $files, ar
             $relSites = ltrim(substr($sitesReal, strlen($gitRoot)), '/');
             $git = vibe_publish_git($gitRoot, $relSites, $message, $cfg);
         } else {
-            $relSite = 'public_html/sites';
-            $git = vibe_publish_api($cfg, $relSite, $files, $message);
+            $git = vibe_publish_api($cfg, $cfg['repo_sites_path'], $files, $message);
         }
     } catch (Throwable $e) {
         $git = ['mode' => 'error', 'committed' => false, 'pushed' => false, 'detail' => $e->getMessage()];
