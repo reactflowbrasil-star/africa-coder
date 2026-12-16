@@ -551,6 +551,92 @@
     .modal { padding: 16px; border-radius: 14px; max-height: 90dvh; overflow-y: auto; }
     #metrics { display: none; }
   }
+
+  /* === VIBE CODING + LIVE PREVIEW === */
+  .main-body { flex: 1; display: flex; min-height: 0; min-width: 0; }
+  .stage { min-width: 0; }
+  .preview-pane {
+    width: 48%; max-width: 760px; min-width: 320px; flex-shrink: 0;
+    border-left: 1px solid var(--border); background: #1b1b1a;
+    display: none; flex-direction: column; min-height: 0;
+  }
+  .app.pv-open .preview-pane { display: flex; animation: pvSlideIn .34s var(--wf-ease) both; }
+  @keyframes pvSlideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+
+  .pv-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--sidebar); flex-wrap: nowrap; }
+  .pv-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; transition: background .2s; }
+  .pv-dot.live { background: var(--green); box-shadow: 0 0 0 3px rgba(107,196,140,.16); }
+  .pv-dot.busy { background: var(--accent); animation: pvPulse 1s infinite; }
+  @keyframes pvPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .pv-title { font-family: var(--serif); font-size: 12.5px; font-weight: 600; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .pv-url {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px;
+    font-family: var(--mono); font-size: 10.5px; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pv-url a { color: var(--text-muted); text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
+  .pv-url a.live { color: var(--accent); }
+  .pv-tools { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  .pv-tool {
+    width: 28px; height: 28px; border-radius: 7px; border: 1px solid transparent; background: transparent;
+    color: var(--text-muted); cursor: pointer; font-size: 12.5px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s, border-color .15s;
+  }
+  .pv-tool:hover { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .pv-tool.active { color: var(--accent); border-color: rgba(217,119,87,.4); background: var(--accent-dim); }
+
+  .pv-files { display: flex; gap: 5px; padding: 7px 10px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; background: rgba(0,0,0,.16); }
+  .pv-files::-webkit-scrollbar { display: none; }
+  .pv-files:empty { display: none; }
+  .pv-file {
+    flex-shrink: 0; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    border-radius: 7px; padding: 4px 8px; font-family: var(--mono); font-size: 10.5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; transition: color .15s, border-color .15s;
+  }
+  .pv-file:hover { color: var(--text); border-color: var(--border-focus); }
+  .pv-file span { color: var(--text-muted); opacity: .7; font-size: 9.5px; }
+
+  .pv-body { flex: 1; position: relative; min-height: 0; display: flex; align-items: stretch; justify-content: center; padding: 10px; overflow: auto; background: radial-gradient(circle at 50% 0%, rgba(217,119,87,.08), transparent 62%), #141413; }
+  .pv-frame-wrap {
+    background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 48px rgba(0,0,0,.55);
+    width: 100%; height: 100%; flex-shrink: 0; transition: width .32s var(--wf-ease), height .32s var(--wf-ease);
+  }
+  .pv-frame-wrap.tablet { width: 820px; max-width: 100%; }
+  .pv-frame-wrap.mobile { width: 392px; max-width: 100%; }
+  .pv-frame { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+
+  .pv-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--text-muted); font-size: 12.5px; padding: 24px; }
+  .pv-empty strong { color: var(--text); font-size: 13.5px; font-family: var(--serif); }
+  .pv-empty-orb { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; color: var(--accent); background: var(--accent-dim); border: 1px solid rgba(217,119,87,.3); margin-bottom: 4px; animation: pvOrb 3.4s ease-in-out infinite; }
+  @keyframes pvOrb { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.04); } }
+
+  .pv-foot { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--border); background: var(--sidebar); }
+  .pv-status { flex: 1; min-width: 0; font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-status.ok { color: var(--green); }
+  .pv-status.warn { color: #e5b567; }
+  .pv-status.err { color: var(--red); }
+  .pv-auto { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+  .pv-auto input { accent-color: var(--accent); cursor: pointer; }
+  .pv-publish {
+    border: 0; background: var(--accent); color: #1f1e1d; font-weight: 700; font-size: 11.5px;
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
+    transition: background .15s, transform .15s;
+  }
+  .pv-publish:hover { background: var(--accent-hover); }
+  .pv-publish:active { transform: scale(.96); }
+  .pv-publish:disabled { opacity: .55; cursor: default; }
+
+  .pv-code { position: absolute; inset: 0; background: #141413; display: flex; flex-direction: column; z-index: 3; }
+  .pv-code[hidden] { display: none; }
+  .pv-code-head { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 11px; color: var(--accent); }
+  .pv-code pre { flex: 1; overflow: auto; padding: 12px; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: var(--text); white-space: pre; }
+
+  @media (max-width: 1100px) {
+    .preview-pane { position: fixed; inset: 0; width: 100%; max-width: none; min-width: 0; z-index: 95; border-left: 0; }
+    .pv-body { padding: 6px; }
+    .pv-frame-wrap { border-radius: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -610,11 +696,13 @@
         <button class="api-btn" id="btnExportChat" title="Baixar toda a conversa (.md)">⬇ Baixar</button>
         <button class="api-btn" id="btnShareChat" title="Compartilhar conversa">🔗 Compartilhar</button>
         <button class="api-btn" id="btnOpenGh">🐙 GitHub</button>
+        <button class="api-btn" id="btnPreview" title="Preview ao vivo + publicação automática">⧉ Preview</button>
         <button class="api-btn" id="btnOpenSkills">⚡ Skills & Plugins</button>
         <button class="api-btn" id="btnOpenApi">⚙ API</button>
       </div>
     </header>
 
+    <div class="main-body">
     <section class="stage empty" id="stage">
       <div class="welcome">
         <svg class="welcome-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.7L21 7.5l-5.2 4.5L21 16.5l-6.9-1.2L12 22l-2.1-6.7L3 16.5l5.2-4.5L3 7.5l6.9 1.2z"/></svg>
@@ -636,6 +724,7 @@
           <input type="file" id="fileInput" multiple hidden accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.ts,.py,.php,.html,.css,.sql,.xml,.yaml,.yml,.sh,.log,.c,.cpp,.java,.go,.rs" />
           <div class="ppc-platforms" id="ppcPlatforms" role="radiogroup" aria-label="Tipo de projeto">
             <button type="button" class="ppc-pchip active" data-plat="">✦ Geral</button>
+            <button type="button" class="ppc-pchip" data-plat="Vibe app">✦ Vibe app</button>
             <button type="button" class="ppc-pchip" data-plat="Web app">▣ Web app</button>
             <button type="button" class="ppc-pchip" data-plat="Mobile app">📱 Mobile app</button>
             <button type="button" class="ppc-pchip" data-plat="Dashboard">▤ Dashboard</button>
@@ -661,6 +750,45 @@
         </div>
       </div>
     </section>
+
+    <aside class="preview-pane" id="previewPane" aria-label="Preview ao vivo do projeto">
+      <div class="pv-head">
+        <span class="pv-dot" id="pvDot" title="Status do preview"></span>
+        <span class="pv-title" id="pvTitle">Preview</span>
+        <span class="pv-url"><span aria-hidden="true">🔒</span><a id="pvUrl" href="#" target="_blank" rel="noopener">pré-visualização local</a></span>
+        <div class="pv-tools">
+          <button class="pv-tool active" id="pvDeviceDesktop" type="button" title="Desktop">🖥</button>
+          <button class="pv-tool" id="pvDeviceTablet" type="button" title="Tablet">▭</button>
+          <button class="pv-tool" id="pvDeviceMobile" type="button" title="Celular">📱</button>
+          <button class="pv-tool" id="pvRefresh" type="button" title="Recarregar preview">⟳</button>
+          <button class="pv-tool" id="pvOpen" type="button" title="Abrir versão publicada">↗</button>
+          <button class="pv-tool" id="pvClose" type="button" title="Fechar preview">✕</button>
+        </div>
+      </div>
+      <div class="pv-files" id="pvFiles"></div>
+      <div class="pv-body" id="pvBody">
+        <div class="pv-empty" id="pvEmpty">
+          <div class="pv-empty-orb">✦</div>
+          <strong>Preview ao vivo</strong>
+          <span>Peça um site, app ou SaaS. Cada arquivo gerado aparece aqui na hora.</span>
+        </div>
+        <div class="pv-frame-wrap" id="pvFrameWrap" style="display:none;">
+          <iframe class="pv-frame" id="pvFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Preview do projeto"></iframe>
+        </div>
+        <div class="pv-code" id="pvCode" hidden>
+          <div class="pv-code-head"><span id="pvCodeName"></span><button class="pv-tool" id="pvCodeClose" type="button" title="Fechar arquivo">✕</button></div>
+          <pre id="pvCodeBody"></pre>
+        </div>
+      </div>
+      <div class="pv-foot">
+        <span class="pv-status" id="pvStatus">Aguardando arquivos…</span>
+        <label class="pv-auto" title="Ao final de cada alteração: commit, push e deploy automáticos">
+          <input type="checkbox" id="pvAutoPublish"> auto
+        </label>
+        <button class="pv-publish" id="pvPublish" type="button">Publicar</button>
+      </div>
+    </aside>
+    </div>
   </main>
 </div>
 
@@ -1698,6 +1826,7 @@ document.getElementById('composerForm').addEventListener('submit', async ev => {
             full += delta;
             botBubble.innerHTML = wrapBotCardHtml(full, modelSelect.value, true);
             messagesEl.scrollTop = messagesEl.scrollHeight;
+            if (typeof window.vibeSyncFromText === 'function') window.vibeSyncFromText(full);
           }
         } catch (parseErr) {
           if (parseErr.message && !parseErr.message.includes('JSON')) throw parseErr;
@@ -1717,6 +1846,7 @@ document.getElementById('composerForm').addEventListener('submit', async ev => {
     botBubble.innerHTML = wrapBotCardHtml(full, modelSelect.value, false);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     saveChats();
+    if (typeof window.vibeFinalize === 'function') window.vibeFinalize(full);
     const sec = ((performance.now() - t0) / 1000).toFixed(1);
     metricsEl.textContent = `${sec}s`;
   } catch (err) {
@@ -1903,6 +2033,19 @@ async function runRealExtensions(userText) {
       pluginBlocks.push(`- ${p.name}: ${p.instructions}${liveData}`);
     }
     sys += '\n\n[PLUGINS EXECUTADOS]\n' + pluginBlocks.join('\n');
+  }
+
+  if (selectedPlatform) {
+    sys += `\n\n[TIPO DE PROJETO SELECIONADO: ${selectedPlatform}] Entregue a solução no formato ideal para este tipo de projeto.`;
+    badges.push(`▣ ${selectedPlatform}`);
+  }
+
+  if (typeof window.vibePrompt === 'function') {
+    const vibeBlock = window.vibePrompt();
+    if (vibeBlock) {
+      sys += vibeBlock;
+      badges.push('✦ Vibe preview');
+    }
   }
 
   return { systemPrompt: sys, badges };
@@ -2398,6 +2541,467 @@ function finishIntro() {
   setTimeout(() => introSplash.remove(), 900);
 }
 introSplash.onclick = finishIntro;
+
+// === VIBE CODING + LIVE PREVIEW (estilo Lovable) ===
+(function () {
+  const $ = id => document.getElementById(id);
+  const pvFrame = $('pvFrame'), pvFrameWrap = $('pvFrameWrap'), pvEmpty = $('pvEmpty');
+  const pvStatus = $('pvStatus'), pvUrl = $('pvUrl'), pvTitle = $('pvTitle');
+  const pvFilesEl = $('pvFiles'), pvPublishBtn = $('pvPublish'), pvAutoPublish = $('pvAutoPublish');
+  const pvDot = $('pvDot'), pvCode = $('pvCode'), pvCodeName = $('pvCodeName'), pvCodeBody = $('pvCodeBody');
+  const btnPreview = $('btnPreview');
+
+  const STORE_KEY = 'africa_claw_vibe';
+  const ALLOWED = /\.(html?|css|js|mjs|json|svg|md|txt|xml|webmanifest|ico|png|jpe?g|webp|gif|woff2|csv)$/i;
+  const state = {
+    chatId: null,
+    slug: '',
+    files: {},
+    liveUrl: '',
+    commit: '',
+    device: 'desktop',
+    statusChecked: false,
+    dirty: false,
+    published: false,
+    auto: localStorage.getItem('africa_claw_vibe_auto') !== '0'
+  };
+
+  pvAutoPublish.checked = state.auto;
+  pvAutoPublish.onchange = () => {
+    state.auto = pvAutoPublish.checked;
+    localStorage.setItem('africa_claw_vibe_auto', state.auto ? '1' : '0');
+  };
+
+  function slugify(s) {
+    return String(s || 'projeto').toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '').slice(0, 32) || 'projeto';
+  }
+
+  function ensureSlug() {
+    if (state.slug) return state.slug;
+    const cur = getActive() || (chats && chats[0]) || null;
+    const suffix = (cur?.id || state.chatId || Date.now().toString(36)).replace(/[^a-z0-9]/gi, '').slice(-5).toLowerCase();
+    state.slug = slugify(cur?.title || 'projeto') + '-' + suffix;
+    if (cur) { cur.vibeSlug = state.slug; saveChats(); }
+    return state.slug;
+  }
+
+  function setPvStatus(msg, kind) {
+    pvStatus.textContent = msg;
+    pvStatus.className = 'pv-status' + (kind ? ' ' + kind : '');
+  }
+
+  function readStore() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
+  }
+
+  function writeStore() {
+    const all = readStore();
+    const key = state.chatId || 'draft';
+    all[key] = { slug: state.slug, files: state.files, liveUrl: state.liveUrl, commit: state.commit, at: Date.now() };
+    const keep = Object.keys(all).sort((a, b) => (all[b].at || 0) - (all[a].at || 0)).slice(0, 8);
+    const out = {};
+    keep.forEach(k => { out[k] = all[k]; });
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(out));
+    } catch {
+      keep.forEach(k => { if (out[k].files) out[k].files = {}; });
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch {}
+    }
+  }
+
+  /** Extrai arquivos de blocos ```lang file="caminho" ``` do texto do modelo. */
+  function extractVibeFiles(text, aggressive) {
+    const files = {};
+    if (!text) return files;
+    const re = /```([a-zA-Z0-9_+.#-]*)([^\n`]*)\r?\n([\s\S]*?)(?:```|$)/g;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const lang = (m[1] || '').toLowerCase();
+      const meta = (m[2] || '').trim();
+      let content = m[3] || '';
+      let path = '';
+      const q = meta.match(/(?:file|filename|path|arquivo)\s*[=:]\s*["']?([A-Za-z0-9._\/-]+)["']?/i);
+      if (q) {
+        path = q[1];
+      } else {
+        const first = meta.split(/\s+/)[0] || '';
+        if (ALLOWED.test(first)) path = first;
+      }
+      if (!path) {
+        const head = content.split('\n').slice(0, 2).join('\n');
+        const h = head.match(/(?:\/\/|#|\x3C!--|\/\*)\s*(?:file|arquivo|path)\s*[=:]\s*([A-Za-z0-9._\/-]+)/i);
+        if (h && ALLOWED.test(h[1])) {
+          path = h[1];
+          content = content.split('\n').slice(1).join('\n');
+        }
+      }
+      if (!path) {
+        const isFullDoc = /^\s*(<!doctype|<html)/i.test(content.trim());
+        if (lang === 'html' && isFullDoc) path = 'index.html';
+        else if (aggressive && lang === 'css') path = 'styles.css';
+        else if (aggressive && (lang === 'js' || lang === 'javascript')) path = 'app.js';
+      }
+      if (!path) continue;
+      path = path.replace(/^\.?\//, '');
+      if (path.includes('..') || !/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/.test(path)) continue;
+      if (!ALLOWED.test(path)) continue;
+      files[path] = content.replace(/\s+$/, '') + '\n';
+    }
+    return files;
+  }
+
+  /** Monta um documento único para o iframe: inlina CSS/JS locais. */
+  function buildPreviewDoc(files, uiCss) {
+    const names = Object.keys(files);
+    const entry = names.find(f => /(^|\/)index\.html?$/i.test(f)) || names.find(f => /\.html?$/i.test(f));
+    if (!entry) return null;
+    let html = files[entry];
+    const baseDir = entry.includes('/') ? entry.slice(0, entry.lastIndexOf('/') + 1) : '';
+    const resolve = ref => {
+      let r = String(ref || '').split('?')[0].split('#')[0];
+      if (!r || /^(https?:)?\/\//i.test(r) || /^data:/i.test(r)) return null;
+      r = r.replace(/^\.\//, '').replace(/^\//, '');
+      if (files[baseDir + r] !== undefined) return baseDir + r;
+      if (files[r] !== undefined) return r;
+      return null;
+    };
+
+    html = html.replace(/<link\b[^>]*>/gi, tag => {
+      if (!/stylesheet/i.test(tag)) return tag;
+      const m = tag.match(/href\s*=\s*["']([^"']+)["']/i);
+      const key = m && resolve(m[1]);
+      return key ? '<style>\n' + files[key] + '\n</style>' : tag;
+    });
+
+    html = html.replace(/<script\b([^>]*)src\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (tag, pre, src, post) => {
+      const key = resolve(src);
+      if (!key) return tag;
+      const attrs = (pre + post).replace(/\s+/g, ' ').trim();
+      return '<script' + (attrs ? ' ' + attrs : '') + '>\n' + files[key] + '\n<\/script>';
+    });
+
+    if (uiCss) {
+      const styleTag = '<style id="africa-ui">\n' + uiCss + '\n</style>';
+      if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, m => m + '\n' + styleTag);
+      else html = styleTag + '\n' + html;
+    }
+
+    // sandbox sem same-origin: garante um localStorage em memória para o app gerado não quebrar
+    const shim = '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+      '<script>(function(){try{window.localStorage.getItem("__vibe")}catch(e){var s={};' +
+      'var st={getItem:function(k){return Object.prototype.hasOwnProperty.call(s,k)?s[k]:null},' +
+      'setItem:function(k,v){s[k]=String(v)},removeItem:function(k){delete s[k]},' +
+      'clear:function(){s={}},key:function(i){return Object.keys(s)[i]||null}};' +
+      'Object.defineProperty(st,"length",{get:function(){return Object.keys(s).length}});' +
+      'try{Object.defineProperty(window,"localStorage",{value:st,configurable:true})}catch(_){}}})();<\/script>';
+    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, shim + '\n</head>');
+    else html = shim + '\n' + html;
+    return html;
+  }
+
+  /** Só trata como projeto quando existe HTML no lote ou no projeto atual. */
+  function isProjectOutput(files) {
+    const hasHtml = f => /\.html?$/i.test(f);
+    return Object.keys(files).some(hasHtml) || Object.keys(state.files).some(hasHtml);
+  }
+
+  function renderFilesBar() {
+    const names = Object.keys(state.files);
+    pvFilesEl.innerHTML = '';
+    names.forEach(f => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pv-file';
+      b.dataset.f = f;
+      b.innerHTML = escapeHtml(f.split('/').pop()) + ' <span>' + (state.files[f].length / 1024).toFixed(1) + 'k</span>';
+      b.title = f;
+      pvFilesEl.appendChild(b);
+    });
+  }
+
+  function renderPreview() {
+    renderFilesBar();
+    const doc = buildPreviewDoc(state.files, state.uiCss);
+    const count = Object.keys(state.files).length;
+    if (!doc) {
+      pvEmpty.style.display = '';
+      pvFrameWrap.style.display = 'none';
+      pvEmpty.querySelector('span').textContent = count
+        ? 'Arquivos recebidos, mas sem index.html: o preview executa HTML/CSS/JS puro.'
+        : 'Peça um site, app ou SaaS. Cada arquivo gerado aparece aqui na hora.';
+      pvDot.className = 'pv-dot' + (count ? ' live' : '');
+      return;
+    }
+    pvEmpty.style.display = 'none';
+    pvFrameWrap.style.display = '';
+    pvFrame.srcdoc = doc;
+    pvDot.className = 'pv-dot live';
+  }
+
+  function updateUrlLabel() {
+    if (state.liveUrl) {
+      pvUrl.textContent = state.liveUrl.replace(/^https?:\/\//, '');
+      pvUrl.href = state.liveUrl;
+      pvUrl.classList.add('live');
+    } else {
+      pvUrl.textContent = 'pré-visualização local';
+      pvUrl.href = '#';
+      pvUrl.classList.remove('live');
+    }
+  }
+
+  function setDevice(device) {
+    state.device = device;
+    pvFrameWrap.className = 'pv-frame-wrap' + (device === 'desktop' ? '' : ' ' + device);
+    ['Desktop', 'Tablet', 'Mobile'].forEach(d => {
+      const btn = $('pvDevice' + d);
+      if (btn) btn.classList.toggle('active', d.toLowerCase() === device);
+    });
+  }
+
+  function switchVibeChat(id) {
+    if (id === state.chatId) return;
+    state.chatId = id;
+    const cur = (chats || []).find(c => c.id === id) || null;
+    const saved = readStore()[id || 'draft'];
+    if (saved) {
+      state.slug = saved.slug || '';
+      state.files = saved.files || {};
+      state.liveUrl = saved.liveUrl || '';
+      state.commit = saved.commit || '';
+    } else {
+      state.slug = cur?.vibeSlug || '';
+      state.files = {};
+      state.liveUrl = '';
+      state.commit = '';
+    }
+    pvTitle.textContent = cur ? String(cur.title || 'Projeto').slice(0, 26) : 'Preview';
+    renderPreview();
+    updateUrlLabel();
+    if (!Object.keys(state.files).length && state.slug && authToken) loadRemoteProject(state.slug);
+  }
+
+  let uiCssPromise = null;
+  function loadUiCss() {
+    if (state.uiCss !== undefined) return Promise.resolve(state.uiCss);
+    if (!uiCssPromise) {
+      uiCssPromise = fetch('vibe.php?action=components')
+        .then(r => r.json())
+        .then(d => (d && d.ok ? d.css : ''))
+        .catch(() => '');
+    }
+    return uiCssPromise.then(css => {
+      state.uiCss = css || '';
+      if (state.uiCss) renderPreview();
+      return state.uiCss;
+    });
+  }
+
+  async function loadRemoteProject(slug) {
+    try {
+      const r = await fetch('vibe.php?action=get&slug=' + encodeURIComponent(slug), { headers: { 'X-Auth-Token': authToken } });
+      const d = await r.json();
+      if (!r.ok || !d.ok || !d.project) return;
+      state.files = d.project.files || {};
+      state.liveUrl = d.project.live_url || '';
+      state.commit = d.project.last_commit || '';
+      renderPreview();
+      updateUrlLabel();
+      writeStore();
+    } catch {}
+  }
+
+  async function doPublish() {
+    const cur = getActive() || (chats && chats[0]) || null;
+    const r = await fetch('vibe.php?action=publish', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Auth-Token': authToken },
+      body: JSON.stringify({
+        slug: ensureSlug(),
+        name: String(cur?.title || 'Projeto Africa').slice(0, 100),
+        files: state.files
+      })
+    });
+    const d = await r.json().catch(() => ({ ok: false, error: 'Resposta inválida (HTTP ' + r.status + ')' }));
+    d.httpStatus = r.status;
+    return d;
+  }
+
+  async function publishVibe(opts) {
+    opts = opts || {};
+    const count = Object.keys(state.files).length;
+    if (!count) { setPvStatus('Nada para publicar ainda.', 'warn'); return; }
+    if (!authToken) { setPvStatus('Entre na sua conta para publicar e versionar.', 'err'); return; }
+    pvPublishBtn.disabled = true;
+    pvDot.className = 'pv-dot busy';
+    setPvStatus(opts.auto ? 'Alteração concluída · commit + push + deploy…' : 'Publicando…');
+    try {
+      let d = await doPublish();
+      if (!d.ok && d.httpStatus === 409) {
+        state.slug = state.slug + '-' + Math.random().toString(36).slice(2, 5);
+        const cur = getActive();
+        if (cur) { cur.vibeSlug = state.slug; saveChats(); }
+        d = await doPublish();
+      }
+      if (!d.ok) throw new Error(d.error || 'Falha ao publicar');
+      state.liveUrl = d.url || '';
+      const git = d.git || {};
+      state.commit = git.sha || '';
+      const parts = [];
+      parts.push(git.unchanged ? 'sem alterações' : (git.committed ? 'commit ✓' : 'commit —'));
+      parts.push(git.pushed ? 'push ✓' : 'push —');
+      if (git.sha) parts.push(String(git.sha).slice(0, 7));
+      parts.push(count + ' arquivo' + (count > 1 ? 's' : ''));
+      state.published = true;
+      setPvStatus('Publicado · ' + parts.join(' · '), git.pushed ? 'ok' : 'warn');
+      if (git.detail && !git.pushed) console.warn('[vibe publish]', git.detail);
+      updateUrlLabel();
+      writeStore();
+    } catch (e) {
+      setPvStatus('Falha ao publicar: ' + e.message, 'err');
+      pvDot.className = 'pv-dot';
+    } finally {
+      pvPublishBtn.disabled = false;
+    }
+  }
+
+  async function checkPublishStatus() {
+    try {
+      const r = await fetch('vibe.php?action=status');
+      const d = await r.json();
+      if (!d.ok) return;
+      state.serverMode = d.mode;
+      if (state.published || Object.keys(state.files).length) return;
+      if (d.mode === 'none') {
+        setPvStatus('Sem token no servidor: o site vai ao ar, mas sem commit/push automático.', 'warn');
+      } else {
+        setPvStatus('Auto-publicação pronta · ' + (d.mode === 'git' ? 'git local' : 'GitHub API') + ' · ' + d.repo, '');
+      }
+    } catch {}
+  }
+
+  function openVibe() {
+    app.classList.add('pv-open');
+    btnPreview.classList.add('active');
+    if (!state.chatId) switchVibeChat(activeId);
+    renderPreview();
+    if (!state.statusChecked) {
+      state.statusChecked = true;
+      checkPublishStatus();
+    }
+  }
+
+  function closeVibe() {
+    app.classList.remove('pv-open');
+    btnPreview.classList.remove('active');
+  }
+
+  btnPreview.onclick = () => (app.classList.contains('pv-open') ? closeVibe() : openVibe());
+  $('pvClose').onclick = closeVibe;
+  $('pvRefresh').onclick = () => { renderPreview(); };
+  $('pvOpen').onclick = () => {
+    if (state.liveUrl) window.open(state.liveUrl, '_blank', 'noopener');
+    else setPvStatus('Publique primeiro para abrir a versão online.', 'warn');
+  };
+  pvPublishBtn.onclick = () => publishVibe({ auto: false });
+  $('pvDeviceDesktop').onclick = () => setDevice('desktop');
+  $('pvDeviceTablet').onclick = () => setDevice('tablet');
+  $('pvDeviceMobile').onclick = () => setDevice('mobile');
+  $('pvCodeClose').onclick = () => { pvCode.hidden = true; };
+  pvFilesEl.addEventListener('click', ev => {
+    const b = ev.target.closest('.pv-file');
+    if (!b) return;
+    pvCodeName.textContent = b.dataset.f;
+    pvCodeBody.textContent = state.files[b.dataset.f] || '';
+    pvCode.hidden = false;
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape') {
+      if (!pvCode.hidden) { pvCode.hidden = true; return; }
+      if (app.classList.contains('pv-open') && window.innerWidth <= 1100) closeVibe();
+    }
+  });
+
+  const baseRenderChat = renderChat;
+  renderChat = function () {
+    baseRenderChat();
+    if (activeId !== state.chatId) switchVibeChat(activeId);
+  };
+
+  let syncTimer = null;
+  window.vibeSyncFromText = function (text) {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      const parsed = extractVibeFiles(text, Object.keys(state.files).length === 0);
+      if (!isProjectOutput(parsed)) return;
+      let changed = false;
+      Object.keys(parsed).forEach(k => {
+        if (state.files[k] !== parsed[k]) { state.files[k] = parsed[k]; changed = true; }
+      });
+      if (changed) {
+        state.dirty = true;
+        pvDot.className = 'pv-dot busy';
+        renderPreview();
+      }
+    }, 650);
+  };
+
+  window.vibeFinalize = async function (text) {
+    const parsed = extractVibeFiles(text || '', Object.keys(state.files).length === 0);
+    const keys = Object.keys(parsed);
+    if (!keys.length || !isProjectOutput(parsed)) return;
+    let changed = false;
+    keys.forEach(k => {
+      if (state.files[k] !== parsed[k]) { state.files[k] = parsed[k]; changed = true; }
+    });
+    renderPreview();
+    if (changed) state.dirty = true;
+    if (!state.dirty) return;
+    if (!state.slug) ensureSlug();
+    writeStore();
+    if (state.auto && authToken) {
+      await publishVibe({ auto: true });
+    } else {
+      setPvStatus(keys.length + ' arquivo(s) atualizados · clique em Publicar', '');
+    }
+    state.dirty = false;
+  };
+
+  window.vibeIsOn = function () {
+    return app.classList.contains('pv-open') || selectedPlatform === 'Vibe app' || selectedPlatform === 'Web app';
+  };
+
+  window.vibePrompt = function () {
+    if (!window.vibeIsOn()) return '';
+    return '\n\n[VIBE CODING — PREVIEW AO VIVO + PUBLICAÇÃO AUTOMÁTICA]\n' +
+      'Você está construindo um projeto real que roda no preview e é publicado automaticamente.\n' +
+      'Regras obrigatórias:\n' +
+      '1. Entregue TODOS os arquivos completos, sem truncar, sem TODO, sem "...".\n' +
+      '2. Cada arquivo em um bloco de código com o caminho, exatamente neste formato:\n' +
+      '```html file="index.html"\n<!doctype html>...\n```\n' +
+      '```css file="styles.css"\n...\n```\n' +
+      '```js file="app.js"\n...\n```\n' +
+      '3. Sempre inclua index.html completo e funcional (HTML + CSS + JS puro, sem etapa de build).\n' +
+      '4. Use Tailwind, Google Fonts e bibliotecas por CDN quando precisar.\n' +
+      '5. Ao alterar algo existente, devolva o arquivo inteiro atualizado, nunca só o trecho.\n' +
+      '6. Depois dos blocos, resuma o que mudou em no máximo 3 linhas.\n' +
+      '7. DESIGN SYSTEM OBRIGATÓRIO E SILENCIOSO: o Africa UI (base 21st.dev/shadcn) já está injetado. ' +
+      'Use as classes aui-container, aui-nav, aui-h1, aui-h2, aui-lead, aui-btn aui-btn-primary, aui-card, ' +
+      'aui-card-icon, aui-grid, aui-badge, aui-field, aui-label, aui-input, aui-table, aui-footer, aui-glow, ' +
+      'aui-reveal e o wrapper aui-dark (ou aui-light) para obter acabamento de componente profissional.\n' +
+      '8. Nunca peça confirmação de design: decida tipografia, espaçamento, paleta terracota #d97757 sobre ' +
+      'grafite e microinterações sozinho, e entregue o resultado final.\n' +
+      '9. Prefira padrões de componentes do 21st.dev (hero, bento grid, pricing, dashboard, navbar com blur, ' +
+      'cards com borda sutil e hover elevado) recriados em HTML/CSS/JS puro.';
+  };
+
+  setDevice('desktop');
+  switchVibeChat(activeId);
+  renderPreview();
+  loadUiCss();
+})();
 
 renderSidebar();
 renderChat();

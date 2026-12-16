@@ -1,0 +1,5 @@
+.openhands/
+public_html/.data/
+public_html/sites/.tmp-*
+public_html/sites/.old-*
+public_html/config.local.php

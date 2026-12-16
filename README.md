@@ -4,10 +4,31 @@ Interface web mobile-first estilo Claude com intro animada typewriter `AFRICA/CO
 
 ## Estrutura
 - `public_html/index.html` — Interface completa (`Africa/Claw` / `AFRICA/CODER`).
+- `public_html/coder/index.html` — App principal com **vibe coding + preview ao vivo**.
+- `public_html/coder/vibe.php` — Backend do vibe coding (projetos, publicação, commit/push).
+- `public_html/sites/_shared/africa-ui.css` — Design system silencioso (base 21st.dev/shadcn).
 - `public_html/api.php` — Proxy PHP com streaming SSE e roteamento multi-provedor.
 - `scripts/n3on` — CLI e servidor local `llama.cpp` otimizado para CPU.
 - `systemd/` — Unidades `llama-server.service` e `n3on-tunnel.service`.
-- `deploy/deploy_agenciaafrica.py` — Deploy automatizado via DirectAdmin (`agy-vault`).
+- `deploy/deploy_agenciaafrica.py` — Deploy automatizado (FTPS ou DirectAdmin).
+
+## Vibe coding + Preview ao vivo
+1. Clique em **⧉ Preview** (ou escolha o chip **✦ Vibe app**) e descreva o site/app/SaaS.
+2. O agente responde com arquivos completos no formato ```` ```html file="index.html" ````.
+3. O preview renderiza na hora (HTML/CSS/JS puro, assets locais inline, device desktop/tablet/celular).
+4. Ao final de cada alteração o app **publica automaticamente**: grava em `public_html/sites/<slug>/`,
+   faz `git commit`, `git push` e deixa o site no ar em `https://agenciaafrica.com.br/stream/sites/<slug>/`.
+5. O design system Africa UI (componentes inspirados no 21st.dev) é injetado sem perguntar nada ao usuário.
+
+Configuração opcional em `public_html/config.local.php`:
+```php
+define('VIBE_GITHUB_TOKEN', 'ghp_...');   // push via git local ou GitHub API
+define('VIBE_GITHUB_REPO', 'reactflowbrasil-star/africa-coder');
+define('VIBE_GITHUB_BRANCH', 'main');
+define('VIBE_21ST_API_KEY', '...');       // importar componentes do registry 21st.dev
+```
+Sem token o site continua sendo publicado; o commit/push é reportado como indisponível.
+
 
 ## Deploy
 ```bash

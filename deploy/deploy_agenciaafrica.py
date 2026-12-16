@@ -1,17 +1,119 @@
 #!/usr/bin/env python3
-import json, os, subprocess
+"""Deploy Africa/Claw para o servidor da Agência África.
 
-with open(os.path.expanduser("~/.gemini/vault/credentials.json"), "r", encoding="utf-8") as f:
-    w = json.load(f)["agencia_africa"]
+Ordem de preferência:
+1. FTPS direto (AGENCIA_FTP_HOST / AGENCIA_FTP_USER / AGENCIA_FTP_PASS)
+2. Vault legado DirectAdmin (~/.gemini/vault/credentials.json)
 
-REMOTE_DIR = "/domains/agenciaafrica.com.br/public_html"
+Uso:
+    python3 deploy/deploy_agenciaafrica.py            # envia tudo
+    python3 deploy/deploy_agenciaafrica.py --dry-run  # lista os arquivos
+"""
+
+import json
+import os
+import subprocess
+import sys
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-r = subprocess.run([
-    "curl", "-sS", "-u", f"{w['user']}:{w['pass']}",
-    "-F", "action=upload",
-    "-F", f"path={REMOTE_DIR}",
-    "-F", f"file1=@{ROOT}/public_html/index.html",
-    "-F", f"file2=@{ROOT}/public_html/api.php",
-    f"{w['url']}/CMD_API_FILE_MANAGER",
-], text=True, capture_output=True)
-print("deploy rc:", r.returncode, r.stdout[:200])
+PUBLIC = os.path.join(ROOT, "public_html")
+
+UPLOAD_FILES = [
+    "index.html",
+    "landing.html",
+    "admin.html",
+    "auth.php",
+    "api.php",
+    "admin_api.php",
+    "plugin_exec.php",
+    ".htaccess",
+    "coder/index.html",
+    "coder/auth.php",
+    "coder/plugin_exec.php",
+    "coder/vibe.php",
+    "sites/_shared/africa-ui.css",
+    "sites/.htaccess",
+]
+
+REMOTE_ROOT = os.environ.get(
+    "AGENCIA_FTP_PATH", "domains/agenciaafrica.com.br/public_html/stream"
+)
+
+
+def existing_files():
+    files = []
+    for rel in UPLOAD_FILES:
+        path = os.path.join(PUBLIC, rel)
+        if os.path.isfile(path):
+            files.append((rel, path))
+        else:
+            print(f"[skip] ausente: {rel}")
+    return files
+
+
+def deploy_ftps(files):
+    host = os.environ["AGENCIA_FTP_HOST"]
+    user = os.environ["AGENCIA_FTP_USER"]
+    password = os.environ["AGENCIA_FTP_PASS"]
+    failed = 0
+    for rel, path in files:
+        remote = f"{REMOTE_ROOT}/{rel}"
+        r = subprocess.run([
+            "curl", "-sS", "--ftp-ssl", "--ftp-pasv", "--ftp-create-dirs", "--fail",
+            "--max-time", "120", "--user", f"{user}:{password}",
+            "-T", path, f"ftp://{host}/{remote}",
+        ], capture_output=True, text=True)
+        if r.returncode == 0:
+            print(f"[ok] {rel}")
+        else:
+            failed += 1
+            print(f"[erro] {rel}: {r.stderr.strip()[:200]}")
+    return failed
+
+
+def deploy_directadmin(files):
+    vault = os.path.expanduser("~/.gemini/vault/credentials.json")
+    with open(vault, "r", encoding="utf-8") as fh:
+        creds = json.load(fh)["agencia_africa"]
+
+    args = [
+        "curl", "-sS", "-u", f"{creds['user']}:{creds['pass']}",
+        "-F", "action=upload",
+        "-F", "path=/domains/agenciaafrica.com.br/public_html/stream",
+    ]
+    for i, (rel, path) in enumerate(files, start=1):
+        args += ["-F", f"file{i}=@{path}"]
+    args.append(f"{creds['url']}/CMD_API_FILE_MANAGER")
+
+    r = subprocess.run(args, capture_output=True, text=True)
+    ok = r.returncode == 0 and "error=0" in r.stdout
+    print("deploy DirectAdmin:", "ok" if ok else "falhou", r.stdout[:300])
+    return 0 if ok else 1
+
+
+def main():
+    files = existing_files()
+    if not files:
+        print("Nada para enviar.")
+        return 1
+    print(f"{len(files)} arquivo(s) para {REMOTE_ROOT}")
+    if "--dry-run" in sys.argv:
+        for rel, _ in files:
+            print(" -", rel)
+        return 0
+
+    if os.environ.get("AGENCIA_FTP_HOST") and os.environ.get("AGENCIA_FTP_PASS"):
+        failed = deploy_ftps(files)
+        print("Falhas:", failed)
+        return 0 if failed == 0 else 1
+
+    if os.path.isfile(os.path.expanduser("~/.gemini/vault/credentials.json")):
+        return deploy_directadmin(files)
+
+    print("Sem credenciais: defina AGENCIA_FTP_HOST/AGENCIA_FTP_USER/AGENCIA_FTP_PASS "
+          "ou crie ~/.gemini/vault/credentials.json.")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
