@@ -923,6 +923,52 @@
     .int-actions .btn-primary, .int-actions .btn-ghost { min-height: 40px; }
     .int-del { width: 40px; height: 40px; }
   }
+  /* === FERRAMENTAS DO COMPOSER + LAYOUT SEM ENCALHAMENTO === */
+  .composer-bar { flex-wrap: wrap; row-gap: 8px; }
+  .composer-left { flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+  .composer-bar .send-btn { margin-left: auto; }
+  .tool-btn { width: auto; min-width: 32px; padding: 0 9px; gap: 5px; }
+  .tool-btn .pt-lbl { font-size: 12px; letter-spacing: .01em; white-space: nowrap; }
+  .tool-btn .pt-ico { line-height: 1; }
+  .model-select { min-width: 0; max-width: 100%; }
+
+  /* topbar nunca esconde botão: quebra em linhas em vez de máscara/scroll */
+  .topbar { height: auto; min-height: 56px; flex-wrap: wrap; row-gap: 6px; }
+  .tb-right {
+    flex-wrap: wrap; justify-content: flex-end; overflow: visible;
+    -webkit-mask-image: none; mask-image: none; scroll-snap-type: none;
+  }
+
+  @media (max-width: 720px) {
+    .topbar { padding: 6px 8px; }
+    .tb-left { max-width: none; flex: 1 1 auto; }
+    .tb-right { flex: 1 1 100%; gap: 3px; }
+    .tb-lbl { display: none; }
+    .api-btn { width: 38px; min-height: 38px; padding: 0; justify-content: center; font-size: 16px; }
+    .api-btn#btnAdminLink { width: auto; padding: 0 10px; font-size: 12.5px; }
+    #metrics { display: none; }
+
+    /* chips de plataforma: quebram linha, nada fica escondido */
+    .ppc-platforms {
+      flex-wrap: wrap; overflow: visible;
+      -webkit-mask-image: none; mask-image: none;
+    }
+    .ppc-pchip { flex-shrink: 1; height: 32px; font-size: 12.5px; padding: 0 11px; }
+
+    /* composer: display:contents dissolve o grupo, tudo quebra no nível da barra */
+    .composer-bar { flex-wrap: wrap; row-gap: 8px; gap: 8px; }
+    .composer-left { display: contents; }
+    .composer-bar .send-btn { order: 1; margin-left: auto; }
+    .tool-btn { min-width: 40px; height: 40px; padding: 0 9px; font-size: 17px; }
+    .tool-btn .pt-lbl { display: none; }
+    .model-select { order: 2; flex: 1 1 100%; max-width: 100%; }
+  }
+
+  @media (max-width: 400px) {
+    .api-btn { width: 36px; min-height: 36px; font-size: 15px; }
+    .tool-btn { min-width: 40px; height: 40px; }
+  }
+
 </style>
 </head>
 <body>
@@ -979,14 +1025,15 @@
       <div class="tb-right">
         <span style="font-size:12px;color:var(--text-muted);" id="metrics"></span>
         <a class="api-btn" id="btnAdminLink" href="/admin" style="display:none;text-decoration:none;border-color:var(--accent);color:var(--accent);">🛡 Admin</a>
-        <button class="api-btn" id="btnExportChat" title="Baixar toda a conversa (.md)">⬇ Baixar</button>
-        <button class="api-btn" id="btnShareChat" title="Compartilhar conversa">🔗 Compartilhar</button>
-        <button class="api-btn" id="btnOpenGh">🐙 GitHub</button>
-        <button class="api-btn" id="btnPreview" title="Preview ao vivo + publicação automática">⧉ Preview</button>
-        <button class="api-btn" id="btnOpenOrb" title="Assistente rápido (orbe)">✦ Orb</button>
-        <button class="api-btn" id="btnOpenIntegrations" title="Integrações, MCPs e banco de dados">🔌 Integrações</button>
-        <button class="api-btn" id="btnOpenSkills">⚡ Skills & Plugins</button>
-        <button class="api-btn" id="btnOpenApi">⚙ API</button>
+        <button class="api-btn" id="btnExportChat" title="Baixar toda a conversa (.md)">⬇ <span class="tb-lbl">Baixar</span></button>
+        <button class="api-btn" id="btnShareChat" title="Compartilhar conversa">🔗 <span class="tb-lbl">Compartilhar</span></button>
+        <button class="api-btn" id="btnOpenGh">🐙 <span class="tb-lbl">GitHub</span></button>
+        <button class="api-btn" id="btnPreview" title="Preview ao vivo + publicação automática">⧉ <span class="tb-lbl">Preview</span></button>
+        <button class="api-btn" id="btnOpenOrb" title="Assistente rápido (orbe)">✦ <span class="tb-lbl">Orb</span></button>
+        <button class="api-btn" id="btnOpenIntegrations" title="Integrações, MCPs e banco de dados">🔌 <span class="tb-lbl">Integrações</span></button>
+        <button class="api-btn" id="btnOpenSkills">⚡ <span class="tb-lbl">Skills & Plugins</span></button>
+        <button class="api-btn" id="btnOpenApi">⚙ <span class="tb-lbl">API</span></button>
+        <button class="api-btn" data-sound-toggle type="button" aria-pressed="true" title="Alertas sonoros ligados" aria-label="Alertas sonoros ligados">🔔</button>
       </div>
     </header>
 
@@ -1023,6 +1070,9 @@
             <div class="composer-left">
               <button class="attach-btn" id="btnAttach" type="button" title="Anexar foto, PDF ou arquivo" aria-label="Anexar arquivo">📎</button>
               <button class="attach-btn" id="btnVoice" type="button" title="Ditar por voz" aria-label="Ditar por voz">🎙</button>
+              <button class="attach-btn tool-btn" id="btnImprove" data-prompt-improve type="button" title="Melhorar prompt" aria-label="Melhorar prompt"><span class="pt-ico" aria-hidden="true">✨</span></button>
+              <button class="attach-btn tool-btn" id="btnPlan" data-plan-toggle type="button" title="Planejar antes de executar" aria-label="Planejar antes de executar" aria-pressed="false"><span aria-hidden="true">▤</span><span class="pt-lbl">Planejar</span></button>
+              <button class="attach-btn tool-btn" id="btnCamera" type="button" title="Câmera ao vivo com leitura de QR Code" aria-label="Abrir câmera e ler QR Code"><span aria-hidden="true">📷</span></button>
               <select class="model-select" id="modelSelect">
                 <option value="n3on">Africa (Local)</option>
               </select>
@@ -1365,6 +1415,9 @@
   </div>
 </div>
 
+<script src="agent-audio.js"></script>
+<script src="prompt-tools.js"></script>
+<script src="qr-camera.js"></script>
 <script src="voice-input.js"></script>
 <script src="thinking-orb.js"></script>
 <script>
@@ -2161,6 +2214,8 @@ document.getElementById('composerForm').addEventListener('submit', async ev => {
   sendBtn.disabled = true;
   const t0 = performance.now();
   let full = '';
+  const planUsed = !!(window.PromptTools && window.PromptTools.consumePlan());
+  if (window.AgentAudio) AgentAudio.start();
 
   try {
     const ext = await runRealExtensions(text);
@@ -2171,6 +2226,12 @@ document.getElementById('composerForm').addEventListener('submit', async ev => {
       { role: 'system', content: ext.systemPrompt },
       ...cur.messages.slice(0, -1).map(m => ({ role: m.role, content: buildApiMessageContent(m) }))
     ];
+    if (planUsed && apiMessages.length) {
+      const lastMsg = apiMessages[apiMessages.length - 1];
+      const instr = window.PromptTools.PLAN_INSTRUCTION;
+      if (typeof lastMsg.content === 'string') lastMsg.content += '\n\n' + instr;
+      else if (Array.isArray(lastMsg.content)) lastMsg.content.push({ type: 'text', text: instr });
+    }
     const hasMedia = attached.some(a => a.kind === 'image' || a.kind === 'pdf');
     let effectiveModel = isAdminUser() ? modelSelect.value : resolveProfileModel();
     const reqHeaders = apiHeaders();
@@ -2244,11 +2305,14 @@ document.getElementById('composerForm').addEventListener('submit', async ev => {
     messagesEl.scrollTop = messagesEl.scrollHeight;
     saveChats();
     if (typeof window.vibeFinalize === 'function') window.vibeFinalize(full);
+    if (planUsed && window.PromptTools) window.PromptTools.addPlanActions(botBubble, text);
+    if (window.AgentAudio) AgentAudio.done();
     const sec = ((performance.now() - t0) / 1000).toFixed(1);
     metricsEl.textContent = `${sec}s`;
   } catch (err) {
     cur.messages[cur.messages.length - 1].content = 'Erro: ' + err.message;
     botBubble.textContent = 'Erro: ' + err.message;
+    if (window.AgentAudio) AgentAudio.error();
   } finally {
     sendBtn.disabled = false;
     inp.focus();
@@ -3873,6 +3937,60 @@ introSplash.onclick = finishIntro;
   if (pvRefine) pvRefine.addEventListener('click', refine21);
 
   // === Orbe de pensamento (MorphOrb) ===
+  // === FERRAMENTAS DO COMPOSER: prompt, plano, câmera/QR, som ===
+  async function callPromptModel(messages, opts) {
+    const model = isAdminUser() ? modelSelect.value : resolveProfileModel();
+    const resp = await fetch('api.php?p=/v1/chat/completions', {
+      method: 'POST',
+      headers: apiHeaders(),
+      body: JSON.stringify({
+        model,
+        messages,
+        max_tokens: (opts && opts.maxTokens) || 400,
+        temperature: (opts && opts.temperature != null) ? opts.temperature : 0.4,
+        stream: false
+      })
+    });
+    const raw = await resp.text();
+    if (!resp.ok) throw new Error((raw || 'HTTP ' + resp.status).slice(0, 160));
+    let j;
+    try { j = JSON.parse(raw); } catch (_) { throw new Error('resposta inválida do servidor'); }
+    if (j.error) throw new Error(j.error.message || 'erro do provedor');
+    return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+  }
+
+  function setComposerText(t) {
+    inp.value = t;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.focus();
+  }
+
+  if (window.PromptTools) {
+    PromptTools.init({
+      getText: () => inp.value,
+      setText: setComposerText,
+      chat: callPromptModel,
+      submit: () => composerBox.requestSubmit(),
+      focus: () => inp.focus()
+    });
+  }
+
+  const btnCamera = document.getElementById('btnCamera');
+  if (btnCamera && window.QrCamera) {
+    btnCamera.addEventListener('click', () => {
+      QrCamera.toggle({
+        onDetect: (code) => {
+          const cur = inp.value.trim();
+          setComposerText(cur ? cur + '\n' + code : code);
+          if (window.PromptTools) {
+            PromptTools.toast('QR Code lido: ' + (code.length > 52 ? code.slice(0, 52) + '…' : code));
+          }
+        },
+        onPhoto: (file) => { handleFiles([file]).catch(() => {}); }
+      });
+    });
+  }
+
   if (window.ThinkingOrb && document.getElementById('orbHost')) {
     const orb = new window.ThinkingOrb({
       host: document.getElementById('orbHost'),
