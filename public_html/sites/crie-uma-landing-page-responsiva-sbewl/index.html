@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR" class="aui-dark scroll-smooth">
+<head>
+<link rel="stylesheet" href="africa-ui.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexa IA — Assistente de inteligência artificial para a vida real</title>
+<meta name="description" content="O Nexa IA é seu assistente de inteligência artificial para organizar a rotina, estudar melhor, planejar viagens e escrever textos. Teste grátis por 7 dias sem cartão.">
+<meta name="theme-color" content="#0f0f14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<meta property="og:title" content="Nexa IA — Assistente de inteligência artificial para a vida real">
+<meta property="og:description" content="Organize sua rotina, estude melhor e escreva mais rápido com o assistente de IA do Nexa. Teste grátis sem cartão de crédito.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nexa.ai/">
+<meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 630'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d97757'/%3E%3Cstop offset='1' stop-color='%23ff8a5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='630' fill='url(%23g)'/%3E%3C/svg%3E">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{
+    --aui-bg:#0f0f14;
+    --aui-surface:#181821;
+    --aui-text:#f2f2f7;
+    --aui-muted:#a1a1b0;
+    --aui-border:rgba(255,255,255,.09);
+    --aui-accent:#d97757;
+  }
+  .aui-container{max-width:1180px;margin:0 auto;padding:0 20px}
+  .aui-nav{position:sticky;top:0;z-index:50;background:rgba(10,10,16,.85);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.1)}
+  .aui-h1{font-family:'Outfit',sans-serif;font-size:clamp(2rem,6vw,4rem);line-height:1.03;letter-spacing:-.035em;font-weight:800;margin:0}
+  .aui-h2{font-family:'Outfit',sans-serif;font-size:clamp(1.15rem,2.4vw,1.7rem);line-height:1.2;letter-spacing:-.02em;font-weight:700;margin:0}
+  .aui-lead{font-size:clamp(1rem,2vw,1.2rem);line-height:1.65;color:#b9b9c8;font-weight:500;max-width:56ch}
+  .aui-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid transparent;border-radius:.9rem;padding:.75rem 1.25rem;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease}
+  .aui-btn:hover{transform:translateY(-2px)}
+  .aui-btn:active{transform:translateY(0)}
+  .aui-btn-primary{background:linear-gradient(135deg,#d97757,#ff8a5c);color:#1a0f0a;box-shadow:0 10px 30px -8px rgba(217,119,87,.65)}
+  .aui-btn-primary:hover{box-shadow:0 16px 40px -8px rgba(217,119,87,.85)}
+  .aui-btn-ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#fff}
+  .aui-btn-ghost:hover{background:rgba(255,255,255,.13)}
+  .aui-card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);border-radius:1.25rem;transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease}
+  .aui-card:hover{transform:translateY(-3px);border-color:rgba(217,119,87,.5);box-shadow:0 18px 40px -18px rgba(217,119,87,.55)}
+  .aui-card-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:linear-gradient(135deg,rgba(255,138,92,.18),rgba(139,92,246,.15));border:1px solid rgba(255,255,255,.12)}
+  .aui-grid{display:grid;gap:1rem}
+  .aui-badge{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;padding:.3rem .7rem;font-size:.75rem;font-weight:700;letter-spacing:.02em;background:linear-gradient(135deg,#d97757,#ff8a5c);color:#1a0f0a}
+  .aui-badge-soft{background:rgba(255,255,255,.08);color:#f5c9b8;border:1px solid rgba(217,119,87,.35)}
+  .aui-field{display:flex;flex-direction:column;min-width:0}
+  .aui-label{font-size:.85rem;font-weight:700;color:#fff;margin-bottom:.4rem;display:block}
+  .aui-input{width:100%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:.85rem;padding:.7rem .85rem;font-size:.95rem;font-family:inherit;color:#fff;outline:none;transition:border-color .18s, box-shadow .18s}
+  .aui-input::placeholder{color:#7c7c8c}
+  .aui-input:focus{border-color:#d97757;box-shadow:0 0 0 3px rgba(217,119,87,.22)}
+  .aui-input[aria-invalid="true"]{border-color:#ff5c5c;box-shadow:0 0 0 3px rgba(255,92,92,.18)}
+  .aui-table{width:100%;border-collapse:collapse;font-size:.9rem}
+  .aui-footer{border-top:1px solid rgba(255,255,255,.1);margin-top:5rem;padding:3rem 0 2rem}
+  .aui-glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+  .aui-reveal{opacity:0;transform:translateY(14px);transition:opacity .6s cubic-bezier(.2,.7,.3,1), transform .6s cubic-bezier(.2,.7,.3,1)}
+  .aui-reveal-visible{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){
+    .aui-reveal{opacity:1;transform:none;transition:none}
+    .aui-btn:hover{transform:none}
+  }
+  .aui-link-anim{position:relative;padding:0 2px}
+  .aui-link-anim::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,#d97757,#ff8a5c);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+  .aui-link-anim:hover::after{transform:scaleX(1)}
+  .aui-focus-visible{outline:2px solid #ff8a5c;outline-offset:2px;border-radius:.25rem}
+  ::selection{background:rgba(217,119,87,.35)}
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-terracotta-400 selection:text-white">
+
+<!-- ============================ NAVBAR ============================ -->
+<header class="aui-nav">
+  <div class="aui-container flex items-center justify-between px-4 py-3.5 sm:px-6">
+    <a href="#inicio" class="flex items-center gap-2.5">
+      <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-terracotta-500 to-orange-500 shadow-lg shadow-orange-500/40">
+        <svg class="h-4.5 w-4.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 15.1 8.3 22 9.3l-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.1 2 9.3l6.9-1z"/>
+        </svg>
+      </span>
+      <span class="flex flex-col leading-none">
+        <span class="block font-[700] font-Outfit text-[15px] tracking-tight text-white">Nexa</span>
+        <span class="block text-[11px] font-medium text-terracotta-300">Inteligência artificial</span>
+      </span>
+    </a>
+
+    <nav id="desktopNav" class="hidden items-center gap-1 lg:flex">
+      <a href="#recursos" class="aui-link-anim rounded-lg px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/8 focus:outline-none focus-visible:aui-focus-visible">Recursos</a>
+      <a href="#planos" class="aui-link-anim rounded-lg px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/8 focus:outline-none focus-visible:aui-focus-visible">Planos</a>
+      <a href="#depoimentos" class="aui-link-anim rounded-lg px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/8 focus:outline-none focus-visible:aui-focus-visible">Depoimentos</a>
+      <a href="#contato" class="aui-link-anim rounded-lg px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/8 focus:outline-none focus-visible:aui-focus-visible">Contato</a>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <a href="#contato" class="aui-btn aui-btn-ghost rounded-full px-4 py-2 text-sm font-semibold">Já tenho conta</a>
+      <a href="#contato" class="aui-btn aui-btn-primary rounded-full px-4 py-2 text-sm font-semibold">
+        Testar grátis
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <button id="menuBtn" class="aui-btn aui-btn-ghost rounded-lg p-2 text-white lg:hidden" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileNav">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobileNav" class="hidden border-t border-white/10 bg-slate-950/95 lg:hidden">
+    <div class="aui-container px-4 py-3 space-y-1">
+      <a href="#recursos" class="aui-link-anim block rounded-lg px-3 py-2.5 text-base font-semibold text-white hover:bg-white/8">Recursos</a>
+      <a href="#planos" class="aui-link-anim block rounded-lg px-3 py-2.5 text-base font-semibold text-white hover:bg-white/8">Planos</a>
+      <a href="#depoimentos" class="aui-link-anim block rounded-lg px-3 py-2.5 text-base font-semibold text-white hover:bg-white/8">Depoimentos</a>
+      <a href="#contato" class="aui-link-anim block rounded-lg px-3 py-2.5 text-base font-semibold text-white hover:bg-white/8">Contato</a>
+    </div>
+    <div class="aui-container px-4 pt-3">
+      <a href="#contato" class="aui-btn aui-btn-primary w-full text-center justify-center py-3">
+        Testar grátis agora
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="pt-6">
+
+<!-- ============================ HERO ============================ -->
+<section id="inicio" class="relative overflow-hidden">
+  <div class="aui-glow absolute -left-32 -top-32 h-[520px] w-[520px] rounded-full bg-gradient-to-br from-terracotta-500/45 to-orange-500/10"></div>
+  <div class="aui-glow absolute -bottom-40 -right-20 h-[460px] w-[460px] rounded-full bg-gradient-to-tr from-violet-500/35 to-fuchsia-400/10"></div>
+  <div class="aui-glow absolute -top-10 -right-32 h-[360px] w-[360px] rounded-full bg-gradient-to-br from-cyan-400/20 to-blue-500/5"></div>
+
+  <div class="aui-container mx-auto max-w-5xl px-4 py-12">
+    <div class="mx-auto flex max-w-2xl flex-col gap-6 text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-terracotta-400/30 bg-terracotta-500/10 px-3.5 py-1.5">
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+        </span>
+        <span class="text-[12px] font-semibold font-Outfit tracking-wide text-terracotta-200">Lançamento 2025</span>
+      </span>
+
+      <span class="inline-block rounded-full bg-white/10 px-4 py-1.5">
+        <span class="aui-badge-soft text-[11px] font-semibold">Sem cartão de crédito</span>
+      </span>
+
+      <h1 class="aui-h1 text-white">
+        Sua vida real, com
+        <span class="bg-gradient-to-r from-terracotta-400 to-orange-400 bg-clip-text text-white">inteligência de verdade</span>
+      </h1>
+
+      <p class="aui-lead mx-auto text-white">
+        O Nexa IA organiza sua rotina, cria planos de estudo, monta viagens e escreve textos profissionais em segundos.
+        Você descreve
