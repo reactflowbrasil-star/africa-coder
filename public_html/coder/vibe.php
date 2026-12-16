@@ -189,9 +189,14 @@ function vibe_limit(string $s, int $len): string
 }
 
 /** Design system Africa UI (base 21st.dev/shadcn) compartilhado entre todos os projetos. */
-function vibe_design_system_path(string $sitesDir): string
+function vibe_design_system_path(string $sitesDir): ?string
 {
-    return $sitesDir . '/_shared/africa-ui.css';
+    foreach ([$sitesDir . '/_shared/africa-ui.css', dirname(__DIR__) . '/sites/_shared/africa-ui.css'] as $candidate) {
+        if (is_file($candidate)) {
+            return $candidate;
+        }
+    }
+    return null;
 }
 
 /**
@@ -212,7 +217,7 @@ function vibe_inject_design_system(array $files, string $sitesDir): array
     }
     if (!isset($files['africa-ui.css'])) {
         $shared = vibe_design_system_path($sitesDir);
-        if (is_file($shared)) {
+        if ($shared !== null) {
             $css = (string) file_get_contents($shared);
             if ($css !== '') {
                 $files['africa-ui.css'] = $css;
@@ -514,7 +519,7 @@ if ($action === 'status') {
 
 if ($action === 'components') {
     $cssFile = vibe_design_system_path($cfg['sites_dir']);
-    if (!is_file($cssFile)) {
+    if ($cssFile === null) {
         vibe_json_out(['ok' => false, 'error' => 'Design system não encontrado no servidor.'], 404);
     }
     vibe_json_out([

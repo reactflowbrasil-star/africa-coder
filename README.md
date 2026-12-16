@@ -20,6 +20,19 @@ Interface web mobile-first estilo Claude com intro animada typewriter `AFRICA/CO
    faz `git commit`, `git push` e deixa o site no ar em `https://agenciaafrica.com.br/stream/sites/<slug>/`.
 5. O design system Africa UI (componentes inspirados no 21st.dev) é injetado sem perguntar nada ao usuário.
 
+## Perfis de agente
+Usuários comuns não veem a lista de modelos. Escolhem apenas o perfil:
+
+| Perfil | Comportamento |
+| --- | --- |
+| Africa/Claw · CODER | Persona `/build`, foco em código completo |
+| Africa/Claw · Operador | Persona padrão de operador sênior |
+| Irrestrito | Resposta direta, sem moralismo, temperatura alta |
+| Rápido | Modelo leve para respostas curtas |
+| Pesquisa | Persona `/research` |
+
+Somente o admin (`role = admin`) vê o seletor de modelos, o painel **⚙ API** e a detecção de modelos.
+
 Configuração opcional em `public_html/config.local.php`:
 ```php
 define('VIBE_GITHUB_TOKEN', 'ghp_...');   // push via git local ou GitHub API

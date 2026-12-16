@@ -287,6 +287,7 @@
     max-width: 240px; text-overflow: ellipsis;
   }
   .model-select:hover { background: var(--surface-hover); color: var(--text); }
+  .model-select[hidden] { display: none !important; }
   .model-select option { background: var(--sidebar); color: var(--text); }
   .send-btn {
     width: 34px; height: 34px; border-radius: 10px; border: 0; background: var(--accent); color: #fff;
@@ -736,6 +737,13 @@
               <select class="model-select" id="modelSelect">
                 <option value="n3on">Africa (Local)</option>
               </select>
+              <select class="model-select" id="profileSelect" hidden aria-label="Perfil do agente">
+                <option value="coder">Africa/Claw · CODER</option>
+                <option value="operator">Africa/Claw · Operador</option>
+                <option value="unrestricted">Irrestrito</option>
+                <option value="fast">Rápido</option>
+                <option value="research">Pesquisa</option>
+              </select>
             </div>
             <button class="send-btn" id="sendBtn" type="submit" title="Enviar" data-ready="false">↑</button>
           </div>
@@ -1053,6 +1061,7 @@ const inp = document.getElementById('inp');
 const sendBtn = document.getElementById('sendBtn');
 const modelSelect = document.getElementById('modelSelect');
 const topModelLabel = document.getElementById('topModelLabel');
+const profileSelect = document.getElementById('profileSelect');
 const healthDot = document.getElementById('healthDot');
 const healthTxt = document.getElementById('healthTxt');
 const metricsEl = document.getElementById('metrics');
@@ -1146,9 +1155,56 @@ function populateModels(modelsList) {
   updateTopModelLabel();
 }
 
+const AGENT_PROFILES = {
+  coder: { label: 'Africa/Claw · CODER', persona: 'build', tier: 'quality', temp: 0.2 },
+  operator: { label: 'Africa/Claw · Operador', persona: 'n3on', tier: 'quality', temp: 0.2 },
+  unrestricted: { label: 'Irrestrito', persona: 'unrestricted', tier: 'quality', temp: 0.7 },
+  fast: { label: 'Rápido', persona: 'n3on', tier: 'fast', temp: 0.3 },
+  research: { label: 'Pesquisa', persona: 'research', tier: 'quality', temp: 0.2 }
+};
+let activeProfile = localStorage.getItem('africa_claw_profile') || 'coder';
+if (!AGENT_PROFILES[activeProfile]) activeProfile = 'coder';
+
+function currentProfile() {
+  return AGENT_PROFILES[activeProfile] || AGENT_PROFILES.coder;
+}
+
+function isAdminUser() {
+  try {
+    return !!(currentUser && currentUser.is_admin);
+  } catch {
+    return false;
+  }
+}
+
+/** Rótulo exibido ao usuário: perfil para não-admin, modelo apenas para admin. */
+function agentLabel() {
+  return isAdminUser()
+    ? (modelSelect.options[modelSelect.selectedIndex]?.text || 'Africa')
+    : currentProfile().label;
+}
+
+function resolveProfileModel() {
+  const models = [...modelSelect.options].map(o => o.value);
+  if (!models.length) return modelSelect.value;
+  if (currentProfile().tier === 'fast') {
+    const fast = models.find(m => /lite|mini|haiku|small|8b|instant/i.test(m));
+    if (fast) return fast;
+  }
+  return models.includes(modelSelect.value) ? modelSelect.value : models[0];
+}
+
+function applyProfileUi() {
+  const admin = isAdminUser();
+  profileSelect.hidden = admin;
+  modelSelect.hidden = !admin;
+  const apiBtn = document.getElementById('btnOpenApi');
+  if (apiBtn) apiBtn.hidden = !admin;
+  updateTopModelLabel();
+}
+
 function updateTopModelLabel() {
-  const txt = modelSelect.options[modelSelect.selectedIndex]?.text || 'Africa';
-  topModelLabel.textContent = txt + ' ▾';
+  topModelLabel.textContent = agentLabel() + ' ▾';
 }
 
 async function detectModels(showStatus = false) {
@@ -1317,12 +1373,28 @@ document.getElementById('btnSaveApi').onclick = async () => {
   }
 };
 
+profileSelect.onchange = () => {
+  activeProfile = profileSelect.value;
+  localStorage.setItem('africa_claw_profile', activeProfile);
+  profileSelect.hidden = !isAdminUser() ? true : profileSelect.hidden;
+  updateTopModelLabel();
+  refreshBotLabels();
+};
+
 modelSelect.onchange = () => {
   apiCfg.selectedModel = modelSelect.value;
   saveApiCfg();
   updateTopModelLabel();
 };
-topModelLabel.onclick = openApiModal;
+topModelLabel.onclick = () => {
+  if (isAdminUser()) return openApiModal();
+  profileSelect.hidden = false;
+  if (typeof profileSelect.showPicker === 'function') {
+    try { profileSelect.showPicker(); return; } catch { /* fallback abaixo */ }
+  }
+  profileSelect.focus();
+  profileSelect.click();
+};
 
 // Greeting by hour
 const hr = new Date().getHours();
@@ -1579,6 +1651,13 @@ function aiLoaderHtml(text = 'Gerando') {
   return `<div class="ai-loader-wrap"><div class="ai-loader-orb">${spans}<div class="ai-loader-circle"></div></div></div>`;
 }
 
+function refreshBotLabels() {
+  document.querySelectorAll('.bot-card .bot-model').forEach(el => {
+    const suffix = /gerando/.test(el.textContent) ? ' · gerando...' : '';
+    el.textContent = '· ' + agentLabel() + suffix;
+  });
+}
+
 function wrapBotCardHtml(rawText, modelName, isStreaming = false) {
   const safeRaw = escapeHtml(rawText).replace(/"/g, '&quot;');
   const bodyHtml = (rawText === '...' || (!rawText && isStreaming))
@@ -1586,7 +1665,7 @@ function wrapBotCardHtml(rawText, modelName, isStreaming = false) {
     : renderMarkdown(rawText, isStreaming);
   return `<div class="bot-card" data-raw="${safeRaw}">
     <div class="bot-card-head">
-      <div class="bot-card-title"><span class="star">✦</span><span>Africa/Claw</span><span style="font-weight:400;color:var(--text-muted);font-size:11px;">· ${escapeHtml(modelName || modelSelect.value)}${isStreaming ? ' · gerando...' : ''}</span></div>
+      <div class="bot-card-title"><span class="star">✦</span><span>Africa/Claw</span><span class="bot-model" style="font-weight:400;color:var(--text-muted);font-size:11px;">· ${escapeHtml(modelName || agentLabel())}${isStreaming ? ' · gerando...' : ''}</span></div>
       <div class="bot-card-actions">
         <button class="card-act-btn" type="button" onclick="downloadBotMsgMd(this)">⬇ .md</button>
         <button class="card-act-btn" type="button" onclick="copyBotMsg(this)">Copiar</button>
@@ -1775,14 +1854,14 @@ document.getElementById('composerForm').addEventListener('submit', async ev => {
       ...cur.messages.slice(0, -1).map(m => ({ role: m.role, content: buildApiMessageContent(m) }))
     ];
     const hasMedia = attached.some(a => a.kind === 'image' || a.kind === 'pdf');
-    let effectiveModel = modelSelect.value;
+    let effectiveModel = isAdminUser() ? modelSelect.value : resolveProfileModel();
     const reqHeaders = apiHeaders();
     const isVisionCapable = /(gemini|gpt-4o|gpt-5|claude-3|claude-4|claude-sonnet|vision|vl|pixtral|llava)/i.test(effectiveModel);
     if (hasMedia && !isVisionCapable) {
       effectiveModel = 'gemini-2.5-flash';
       delete reqHeaders['X-Upstream-Url'];
       delete reqHeaders['X-Api-Key'];
-      metricsEl.textContent = '👁 Visão/PDF → Google Gemini 2.5 Flash';
+      metricsEl.textContent = '👁 Visão/PDF ativada';
     }
     const resp = await fetch('api.php?p=/v1/chat/completions', {
       method: 'POST',
@@ -1791,7 +1870,7 @@ document.getElementById('composerForm').addEventListener('submit', async ev => {
         model: effectiveModel,
         messages: apiMessages,
         max_tokens: apiCfg.maxTokens || 8192,
-        temperature: apiCfg.temperature ?? 0.2,
+        temperature: isAdminUser() ? (apiCfg.temperature ?? 0.2) : currentProfile().temp,
         stream: true
       })
     });
@@ -1824,7 +1903,7 @@ document.getElementById('composerForm').addEventListener('submit', async ev => {
           const delta = j.choices?.[0]?.delta?.content || j.choices?.[0]?.message?.content || '';
           if (delta) {
             full += delta;
-            botBubble.innerHTML = wrapBotCardHtml(full, modelSelect.value, true);
+            botBubble.innerHTML = wrapBotCardHtml(full, agentLabel(), true);
             messagesEl.scrollTop = messagesEl.scrollHeight;
             if (typeof window.vibeSyncFromText === 'function') window.vibeSyncFromText(full);
           }
@@ -1842,8 +1921,8 @@ document.getElementById('composerForm').addEventListener('submit', async ev => {
     }
     if (!full) full = 'Sem resposta do servidor.';
     cur.messages[cur.messages.length - 1].content = full;
-    cur.messages[cur.messages.length - 1].model = modelSelect.value;
-    botBubble.innerHTML = wrapBotCardHtml(full, modelSelect.value, false);
+    cur.messages[cur.messages.length - 1].model = agentLabel();
+    botBubble.innerHTML = wrapBotCardHtml(full, agentLabel(), false);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     saveChats();
     if (typeof window.vibeFinalize === 'function') window.vibeFinalize(full);
@@ -1996,7 +2075,10 @@ function matchAutoSkill(s, userText) {
 }
 
 async function runRealExtensions(userText) {
-  let sys = apiCfg.systemPrompt || PERSONA_PROMPTS.n3on;
+  const profile = currentProfile();
+  let sys = (!isAdminUser() && PERSONA_PROMPTS[profile.persona])
+    ? PERSONA_PROMPTS[profile.persona]
+    : (apiCfg.systemPrompt || PERSONA_PROMPTS.n3on);
   const triggeredSkills = skills.filter(s => matchAutoSkill(s, userText));
   const badges = [];
 
@@ -2222,6 +2304,7 @@ const btnLogout = document.getElementById('btnLogout');
 let authMode = 'login';
 let authToken = localStorage.getItem('africa_claw_token') || '';
 let currentUser = null;
+applyProfileUi();
 let syncTimer = null;
 
 function setAuthMode(mode) {
@@ -2294,6 +2377,7 @@ document.getElementById('btnRedeemLicense').onclick = async () => {
 
 function applySqlUser(user, state) {
   currentUser = user;
+  applyProfileUi();
   const isAdmin = (user.email || '').toLowerCase() === 'agenciaafricaweb@gmail.com' || user.role === 'admin' || user.is_admin;
   const admBtn = document.getElementById('btnAdminLink');
   if (admBtn) admBtn.style.display = isAdmin ? 'inline-block' : 'none';
@@ -2394,6 +2478,7 @@ btnLogout.onclick = async () => {
   }
   authToken = '';
   currentUser = null;
+  applyProfileUi();
   localStorage.removeItem('africa_claw_token');
   userAvatar.textContent = 'AF';
   userNameLabel.textContent = 'Entrar';
