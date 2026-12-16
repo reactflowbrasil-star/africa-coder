@@ -2335,7 +2335,8 @@ const DEFAULT_SKILLS = [
   { id: 'skim', name: 'Skim Context', slash: '/skim', always: true, enabled: true, instructions: 'Priorize máxima densidade técnica e comandos compactos (skim) ao explorar código, reduzindo ruído.' },
   { id: 'token-saver', name: 'Token Saver', slash: '/token-saver', always: true, enabled: true, instructions: 'Comprima saídas repetitivas mantendo 100% dos diagnósticos e soluções.' },
   { id: 'build', name: 'Full Build', slash: '/build', always: false, enabled: true, instructions: 'Entregue árvore de arquivos completa, todos os arquivos escritos por inteiro, setup e teste em <1 min.' },
-  { id: 'fix', name: 'Bug Fix', slash: '/fix', always: false, enabled: true, instructions: 'Identifique a causa raiz real, mostre o diff/código corrigido e explique em 2 linhas.' }
+  { id: 'fix', name: 'Bug Fix', slash: '/fix', always: false, enabled: true, instructions: 'Identifique a causa raiz real, mostre o diff/código corrigido e explique em 2 linhas.' },
+  { id: 'graphify', name: 'Graphify (memória)', slash: '/graphify', always: true, enabled: true, instructions: 'Memória generativa em grafo: antes de decidir algo que já foi decidido antes, recupere o subgrafo relevante (entidades, relações e episódios) e cite a decisão original com a evidência; depois de aprender algo durável (decisão, causa raiz, armadilha, comando de deploy), grave uma memória atômica ligada às entidades afetadas. Uma memória = um fato. Nunca grave segredos.' }
 ];
 const DEFAULT_PLUGINS = [
   { id: 'n3on-core', name: 'Africa/Claw Core', url: '', enabled: true, instructions: 'Responda sempre em PT-BR, formato Markdown limpo e pronto para produção.' }
