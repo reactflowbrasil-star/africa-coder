@@ -2342,7 +2342,13 @@ const DEFAULT_PLUGINS = [
   { id: 'n3on-core', name: 'Africa/Claw Core', url: '', enabled: true, instructions: 'Responda sempre em PT-BR, formato Markdown limpo e pronto para produção.' }
 ];
 
-let skills = JSON.parse(localStorage.getItem('africa_claw_skills') || 'null') || DEFAULT_SKILLS;
+let skills = JSON.parse(localStorage.getItem('africa_claw_skills') || 'null') || DEFAULT_SKILLS.slice();
+const SKILLS_SEED = '2026-12-16-graphify';
+if (localStorage.getItem('africa_claw_skills_seed') !== SKILLS_SEED) {
+  const missing = DEFAULT_SKILLS.filter(d => !skills.some(s => s.id === d.id));
+  if (missing.length) skills = skills.concat(missing);
+  localStorage.setItem('africa_claw_skills_seed', SKILLS_SEED);
+}
 let plugins = JSON.parse(localStorage.getItem('africa_claw_plugins') || 'null') || DEFAULT_PLUGINS;
 
 function saveExt() {
