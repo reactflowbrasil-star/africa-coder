@@ -1003,6 +1003,7 @@
       <div class="composer-wrap">
         <form class="composer-box" id="composerForm">
           <span class="ppc-sheen" aria-hidden="true"></span>
+          <div id="voiceHost"></div>
           <div class="attach-preview" id="attachPreview"></div>
           <div class="ppc-field">
             <textarea id="inp" rows="2"></textarea>
@@ -1020,6 +1021,7 @@
           <div class="composer-bar">
             <div class="composer-left">
               <button class="attach-btn" id="btnAttach" type="button" title="Anexar foto, PDF ou arquivo" aria-label="Anexar arquivo">📎</button>
+              <button class="attach-btn" id="btnVoice" type="button" title="Ditar por voz" aria-label="Ditar por voz">🎙</button>
               <select class="model-select" id="modelSelect">
                 <option value="n3on">Africa (Local)</option>
               </select>
@@ -1360,6 +1362,7 @@
   </div>
 </div>
 
+<script src="voice-input.js"></script>
 <script>
 const app = document.getElementById('app');
 const sidebar = document.getElementById('sidebar');
@@ -3864,6 +3867,28 @@ introSplash.onclick = finishIntro;
   }
   const pvRefine = document.getElementById('pvRefine');
   if (pvRefine) pvRefine.addEventListener('click', refine21);
+
+  // === Ditado por voz (GlyphMoundVoiceInput) ===
+  if (window.GlyphMoundVoiceInput && document.getElementById('voiceHost')) {
+    const voice = new window.GlyphMoundVoiceInput({
+      host: document.getElementById('voiceHost'),
+      lang: 'pt-BR',
+      variant: 'glyph',
+      onTranscript: function (text) {
+        if (!text) return;
+        const base = inp.value.replace(/\s+$/, '');
+        inp.value = base ? base + ' ' + text : text;
+        inp.dispatchEvent(new Event('input'));
+        inp.focus();
+      }
+    });
+    const btnVoice = document.getElementById('btnVoice');
+    if (btnVoice) btnVoice.addEventListener('click', function () { voice.toggle(); });
+    if (location.hash === '#voz-demo') {
+      setTimeout(function () { voice.demo('Anote aí: enviar o estudo de caso para o Cliente 1 e marcar a call de sexta.'); }, 500);
+    }
+    window.__voice = voice;
+  }
 
   setDevice('desktop');
   switchVibeChat(activeId);

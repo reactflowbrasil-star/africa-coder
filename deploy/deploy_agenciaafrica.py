@@ -23,6 +23,7 @@ VIBE_FILES = [
     "coder/index.html",
     "coder/vibe.php",
     "coder/integrations.php",
+    "coder/voice-input.js",
     "sites/.htaccess",
     "sites/_shared/africa-ui.css",
 ]
