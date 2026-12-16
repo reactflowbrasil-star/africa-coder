@@ -488,7 +488,8 @@ function vibe_publish(string $root, string $slug, string $name, array $files, ar
             $relSites = ltrim(substr($sitesReal, strlen($gitRoot)), '/');
             $git = vibe_publish_git($gitRoot, $relSites, $message, $cfg);
         } else {
-            $git = vibe_publish_api($cfg, $cfg['repo_sites_path'], $files, $message);
+            $relSite = trim($cfg['repo_sites_path'], '/') . '/' . $slug;
+            $git = vibe_publish_api($cfg, $relSite, $files, $message);
         }
     } catch (Throwable $e) {
         $git = ['mode' => 'error', 'committed' => false, 'pushed' => false, 'detail' => $e->getMessage()];
