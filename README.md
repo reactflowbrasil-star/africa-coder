@@ -45,5 +45,13 @@ Sem token o site continua sendo publicado; o commit/push é reportado como indis
 
 ## Deploy
 ```bash
-python3 deploy/deploy_agenciaafrica.py
+export AGENCIA_FTP_HOST=sobek.acquahost.com.br
+export AGENCIA_FTP_USER=agencrxb
+export AGENCIA_FTP_PASS='***'          # nunca commitar
+python3 deploy/deploy_agenciaafrica.py --dry-run   # confere a lista
+python3 deploy/deploy_agenciaafrica.py             # envia via FTPS
 ```
+Sem variáveis de ambiente o script usa o vault DirectAdmin (`~/.gemini/vault/credentials.json`).
+
+Depois do primeiro deploy, cada publicação feita pelo app já atualiza o servidor sozinha
+(grava em `sites/<slug>/` e faz commit/push com `VIBE_GITHUB_TOKEN` configurado no servidor).
