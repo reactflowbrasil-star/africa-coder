@@ -344,7 +344,7 @@
   /* ── CSS ── */
   const CSS = `
   .mo-root {
-    position: fixed; inset: 0; z-index: 60; overflow: hidden;
+    position: fixed; inset: 0; z-index: 110; overflow: hidden;
     background: #0b0b0b; color: #f4f4f4;
     font-family: Inter, system-ui, -apple-system, sans-serif;
     display: none;
@@ -990,7 +990,7 @@
     open() {
       this.root.classList.add('open');
       this.home();
-      setTimeout(() => this.field.focus({ preventScroll: true }), 60);
+      setTimeout(() => { if (this.field) this.field.focus({ preventScroll: true }); }, 60);
     }
 
     close() {

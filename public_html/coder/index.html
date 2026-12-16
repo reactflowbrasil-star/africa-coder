@@ -1029,7 +1029,7 @@
         <button class="api-btn" id="btnShareChat" title="Compartilhar conversa">🔗 <span class="tb-lbl">Compartilhar</span></button>
         <button class="api-btn" id="btnOpenGh">🐙 <span class="tb-lbl">GitHub</span></button>
         <button class="api-btn" id="btnPreview" title="Preview ao vivo + publicação automática">⧉ <span class="tb-lbl">Preview</span></button>
-        <button class="api-btn" id="btnOpenOrb" title="Assistente rápido (orbe)">✦ <span class="tb-lbl">Orb</span></button>
+        <button class="api-btn" id="btnOpenOrb" type="button" data-orb-open title="Assistente rápido (orbe)">✦ <span class="tb-lbl">Orb</span></button>
         <button class="api-btn" id="btnOpenIntegrations" title="Integrações, MCPs e banco de dados">🔌 <span class="tb-lbl">Integrações</span></button>
         <button class="api-btn" id="btnOpenSkills">⚡ <span class="tb-lbl">Skills & Plugins</span></button>
         <button class="api-btn" id="btnOpenApi">⚙ <span class="tb-lbl">API</span></button>
@@ -1350,6 +1350,16 @@
       <button class="btn-ghost" id="tabPlugins" type="button" style="padding:6px 14px;font-size:12.5px;">Plugins</button>
     </div>
 
+    <!-- Assistente do agente -->
+    <div style="display:flex;flex-direction:column;gap:9px;border:1px solid var(--border);border-radius:12px;padding:11px;background:var(--surface);">
+      <div style="font-size:12px;font-weight:600;color:var(--accent);">Assistente do agente</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-ghost" type="button" data-orb-open style="flex:1 1 150px;min-height:40px;">✦ Abrir Orb</button>
+        <button class="btn-ghost" type="button" data-camera-open style="flex:1 1 150px;min-height:40px;">📷 Câmera / QR</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">O Orb responde perguntas curtas em até 3 frases, sem sair do chat. A câmera lê QR Code e anexa fotos direto no composer.</div>
+    </div>
+
     <!-- Skills Panel -->
     <div id="panelSkills" style="display:flex;flex-direction:column;gap:12px;">
       <div id="skillsList" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;"></div>
@@ -1415,11 +1425,11 @@
   </div>
 </div>
 
-<script src="agent-audio.js"></script>
-<script src="prompt-tools.js"></script>
-<script src="qr-camera.js"></script>
-<script src="voice-input.js"></script>
-<script src="thinking-orb.js"></script>
+<script src="agent-audio.js?v=20261216b"></script>
+<script src="prompt-tools.js?v=20261216b"></script>
+<script src="qr-camera.js?v=20261216b"></script>
+<script src="voice-input.js?v=20261216b"></script>
+<script src="thinking-orb.js?v=20261216b"></script>
 <script>
 const app = document.getElementById('app');
 const sidebar = document.getElementById('sidebar');
@@ -3991,49 +4001,123 @@ introSplash.onclick = finishIntro;
     });
   }
 
-  if (window.ThinkingOrb && document.getElementById('orbHost')) {
-    const orb = new window.ThinkingOrb({
-      host: document.getElementById('orbHost'),
-      minThinkMs: 2600,
-      onSubmit: async function (text) {
-        if (location.hash === '#orb-demo') {
-          return new Promise(function (r) {
-            setTimeout(function () {
-              r('O orbe transforma a pílula em esfera, pensa em silêncio e devolve a resposta num cartão.');
-            }, 1800);
-          });
-        }
-        const headers = apiHeaders();
-        const model = isAdminUser() ? modelSelect.value : resolveProfileModel();
-        const resp = await fetch('api.php?p=/v1/chat/completions', {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify({
-            model: model,
-            messages: [
-              { role: 'system', content: 'Responda em português do Brasil, em no máximo 3 frases curtas e diretas, sem markdown.' },
-              { role: 'user', content: text }
-            ],
-            max_tokens: 220,
-            temperature: 0.4,
-            stream: false
-          })
-        });
-        if (!resp.ok) throw new Error('Falha na API');
-        const data = await resp.json();
-        const msg = data.choices && data.choices[0] && data.choices[0].message;
-        return (msg && msg.content) || '';
-      }
-    });
-    const btnOrb = document.getElementById('btnOpenOrb');
-    if (btnOrb) btnOrb.addEventListener('click', function () { orb.open(); });
+  // === ORBE / ASSISTENTE RÁPIDO (lazy, à prova de falha) ===
+  let orbInstance = null;
+
+  async function orbAnswer(text) {
     if (location.hash === '#orb-demo') {
-      setTimeout(function () {
-        orb.open();
-        setTimeout(function () { orb.start('Como funciona o orbe?'); }, 700);
-      }, 600);
+      return new Promise(function (r) {
+        setTimeout(function () {
+          r('O orbe transforma a pílula em esfera, pensa em silêncio e devolve a resposta num cartão.');
+        }, 1800);
+      });
     }
-    window.__orb = orb;
+    const model = isAdminUser() ? modelSelect.value : resolveProfileModel();
+    const resp = await fetch('api.php?p=/v1/chat/completions', {
+      method: 'POST',
+      headers: apiHeaders(),
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: 'system', content: 'Responda em português do Brasil, em no máximo 3 frases curtas e diretas, sem markdown.' },
+          { role: 'user', content: text }
+        ],
+        max_tokens: 220,
+        temperature: 0.4,
+        stream: false
+      })
+    });
+    if (!resp.ok) throw new Error('Falha na API');
+    const data = await resp.json();
+    const msg = data.choices && data.choices[0] && data.choices[0].message;
+    return (msg && msg.content) || '';
+  }
+
+  function getOrb() {
+    if (!window.ThinkingOrb) { orbInstance = null; return null; }
+    if (orbInstance) return orbInstance;
+    const host = document.getElementById('orbHost');
+    if (!host) return null;
+    orbInstance = new window.ThinkingOrb({ host: host, minThinkMs: 2600, onSubmit: orbAnswer });
+    window.__orb = orbInstance;
+    return orbInstance;
+  }
+
+  function orbFallback() {
+    let m = document.getElementById('orbFallback');
+    if (!m) {
+      m = document.createElement('div');
+      m.className = 'modal-bg';
+      m.id = 'orbFallback';
+      m.style.zIndex = '125';
+      m.innerHTML = '<div class="modal" style="width:min(520px,100%);">' +
+        '<div class="modal-head"><h2>✦ Assistente rápido</h2><button class="icon-btn" type="button" data-orb-close aria-label="Fechar">✕</button></div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+        '<input id="orbFallbackInput" placeholder="Pergunta rápida..." style="padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />' +
+        '<button class="btn-primary" id="orbFallbackAsk" type="button" style="padding:10px;">Perguntar</button>' +
+        '<div id="orbFallbackOut" style="font-size:13.5px;line-height:1.55;color:var(--text-muted);white-space:pre-wrap;min-height:18px;"></div>' +
+        '</div></div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) {
+        if (e.target === m || (e.target.closest && e.target.closest('[data-orb-close]'))) m.classList.remove('open');
+      });
+      m.querySelector('#orbFallbackAsk').addEventListener('click', async function () {
+        const field = m.querySelector('#orbFallbackInput');
+        const out = m.querySelector('#orbFallbackOut');
+        const q = field.value.trim();
+        if (!q) return;
+        out.textContent = 'Pensando…';
+        try {
+          out.textContent = await orbAnswer(q) || '(sem resposta)';
+          if (window.AgentAudio) AgentAudio.ok();
+        } catch (err) {
+          out.textContent = 'Erro: ' + err.message;
+          if (window.AgentAudio) AgentAudio.error();
+        }
+      });
+      m.querySelector('#orbFallbackInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); m.querySelector('#orbFallbackAsk').click(); }
+      });
+    }
+    m.classList.add('open');
+    setTimeout(function () { const i = m.querySelector('#orbFallbackInput'); if (i) i.focus(); }, 80);
+  }
+
+  function openOrb() {
+    try {
+      const orb = getOrb();
+      if (orb) { orb.open(); return; }
+    } catch (err) {
+      console.warn('[orb] falhou, usando fallback:', err);
+    }
+    orbFallback();
+  }
+
+  document.addEventListener('click', function (e) {
+    const trigger = e.target && e.target.closest ? e.target.closest('[data-orb-open]') : null;
+    if (!trigger) return;
+    e.preventDefault();
+    openOrb();
+  });
+
+  document.addEventListener('click', function (e) {
+    const trigger = e.target && e.target.closest ? e.target.closest('[data-camera-open]') : null;
+    if (!trigger || !window.QrCamera) return;
+    e.preventDefault();
+    const skills = document.getElementById('skillsModal');
+    if (skills) skills.classList.remove('open');
+    document.getElementById('btnCamera').click();
+  });
+
+  getOrb();
+
+  if (location.hash === '#orb-demo') {
+    setTimeout(function () {
+      const orb = getOrb();
+      if (!orb) return;
+      orb.open();
+      setTimeout(function () { orb.start('Como funciona o orbe?'); }, 700);
+    }, 600);
   }
 
   // === Ditado por voz (GlyphMoundVoiceInput) ===
