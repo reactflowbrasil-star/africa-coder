@@ -638,6 +638,186 @@
     .pv-body { padding: 6px; }
     .pv-frame-wrap { border-radius: 10px; }
   }
+
+  /* === LEGIBILIDADE MOBILE === */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  button, .chip, .api-btn, .ppc-pchip, .pv-tool, .pv-file, .card-act-btn, select { touch-action: manipulation; }
+  .pv-close-txt { display: none; font-size: 13px; font-weight: 600; }
+  .attach-btn, .send-btn, .pv-tool, .icon-btn, .api-btn, .chip, .ppc-pchip, .card-act-btn {
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--sans);
+  }
+
+  @media (max-width: 720px) {
+    :root {
+      --text-muted: #a8a49d;
+      --text-faint: #8d8983;
+    }
+    .app { font-size: 16px; }
+
+    /* topo */
+    .topbar { height: 56px; padding: 0 8px; gap: 6px; }
+    .tb-left { gap: 4px; min-width: 0; flex-shrink: 0; max-width: 46vw; }
+    .icon-btn { width: 44px; height: 44px; font-size: 21px; border-radius: 10px; }
+    .model-pill-top {
+      font-size: 13.5px; padding: 8px 10px; max-width: 40vw;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      min-height: 40px; border-radius: 10px;
+      -webkit-mask-image: linear-gradient(to right, #000 86%, transparent);
+      mask-image: linear-gradient(to right, #000 86%, transparent);
+    }
+    .tb-right {
+      gap: 6px; padding: 0 2px 2px; scroll-snap-type: x proximity;
+      -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+      mask-image: linear-gradient(to right, #000 88%, transparent);
+    }
+    #btnPreview { order: -1; border-color: rgba(217,119,87,.55); color: var(--accent); font-weight: 600; }
+    .api-btn {
+      font-size: 13px; padding: 9px 13px; min-height: 40px; border-radius: 10px;
+      display: inline-flex; align-items: center; gap: 6px; scroll-snap-align: start;
+    }
+
+    /* mensagens */
+    .messages { padding: 12px 12px 20px; }
+    .messages-inner { gap: 16px; }
+    .msg-bubble.user { max-width: 92%; font-size: 16px; line-height: 1.6; padding: 12px 15px; }
+    .msg-bubble.assistant, .bot-card-body { font-size: 16px; line-height: 1.68; }
+    .bot-card-body { padding: 14px 14px; gap: 12px; }
+    .bot-card-head { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+    .bot-card-title { font-size: 14px; flex-wrap: wrap; gap: 4px; }
+    .bot-card-title .bot-model { font-size: 12.5px !important; }
+    .bot-card-actions { width: 100%; gap: 8px; justify-content: flex-start; }
+    .card-act-btn { font-size: 13px; padding: 9px 12px; min-height: 40px; border-radius: 9px; }
+    .sec-card summary { font-size: 14.5px; padding: 11px 12px; min-height: 44px; display: flex; align-items: center; }
+    .sec-body { padding: 10px 12px 12px; }
+    .code-wrap pre, .bot-card-body pre { font-size: 13px; line-height: 1.6; padding: 12px; }
+    .code-bar { font-size: 12px; padding: 8px 10px; }
+    .md-table, .bot-card-body table { display: block; overflow-x: auto; }
+    .bot-card-body a { overflow-wrap: anywhere; }
+
+    /* composer */
+    .composer-wrap { padding: 0 10px max(12px, env(safe-area-inset-bottom)); }
+    .composer-box { padding: 12px 12px 10px; border-radius: 20px; }
+    .composer-box textarea { font-size: 16px; line-height: 1.55; min-height: 48px; }
+    .composer-bar { gap: 8px; }
+    .attach-btn { width: 44px; height: 44px; font-size: 20px; border-radius: 12px; }
+    .send-btn { width: 46px; height: 46px; font-size: 19px; border-radius: 13px; }
+    .model-select { font-size: 13px; padding: 9px 10px; min-height: 40px; max-width: 54vw; border-radius: 10px; }
+    .ppc-platforms {
+      gap: 7px;
+      -webkit-mask-image: linear-gradient(to right, #000 90%, transparent);
+      mask-image: linear-gradient(to right, #000 90%, transparent);
+    }
+    .ppc-pchip { height: 36px; font-size: 13px; padding: 0 13px; border-radius: 11px; }
+    .quick-chips { gap: 9px; margin-top: 16px; }
+    .chip { font-size: 13.5px; padding: 10px 15px; min-height: 40px; }
+    .ppc-hint { font-size: 12.5px; }
+
+    /* preview em tela cheia */
+    .pv-head { padding: 8px 8px; gap: 6px; min-height: 52px; }
+    .pv-title { font-size: 13.5px; max-width: 30vw; }
+    .pv-url { font-size: 12px; padding: 7px 9px; min-height: 36px; }
+    .pv-tool { width: 44px; height: 44px; font-size: 18px; border-radius: 11px; }
+    .pv-tools { gap: 4px; }
+    #pvDeviceDesktop, #pvDeviceTablet, #pvDeviceMobile { display: none; }
+    .pv-close-txt { display: inline; font-size: 13px; font-weight: 600; margin-left: 2px; }
+    #pvClose { width: auto; padding: 0 12px; gap: 4px; border-color: var(--border); }
+    .pv-files { gap: 7px; padding: 9px 10px; }
+    .pv-file { font-size: 12.5px; padding: 8px 11px; min-height: 34px; border-radius: 9px; }
+    .pv-file span { font-size: 11.5px; }
+    .pv-body { padding: 6px; overflow: hidden; }
+    .pv-empty { font-size: 14px; }
+    .pv-empty strong { font-size: 15.5px; }
+    .pv-foot {
+      gap: 10px; padding: 9px 10px max(10px, env(safe-area-inset-bottom));
+      flex-wrap: wrap;
+    }
+    .pv-status { font-size: 12.5px; flex-basis: 100%; white-space: normal; line-height: 1.45; }
+    .pv-auto { font-size: 13px; min-height: 40px; }
+    .pv-auto input { width: 18px; height: 18px; }
+    .pv-publish { font-size: 14px; padding: 12px 16px; min-height: 44px; border-radius: 10px; flex: 1; }
+    .pv-code-head { font-size: 12.5px; padding: 10px; }
+    .pv-code pre { font-size: 12.5px; padding: 12px; }
+
+    /* modais e formulários */
+    .modal { padding: 16px 14px; border-radius: 16px; max-height: 92dvh; }
+    .modal h2, .modal h3 { font-size: 18px; }
+    .field label { font-size: 13.5px; }
+    .field input, .field select, .field textarea { font-size: 16px; min-height: 46px; padding: 12px; }
+    .modal-status { font-size: 13.5px; line-height: 1.5; }
+    .modal-actions { gap: 10px; }
+    .modal-actions button { min-height: 46px; font-size: 14.5px; }
+
+    /* barra lateral */
+    .sidebar { width: min(88vw, 320px); }
+    .sb-item, .chat-item { font-size: 15px; min-height: 44px; }
+    .sb-title, .sb-label { font-size: 12.5px; letter-spacing: .04em; }
+  }
+
+  @media (max-width: 400px) {
+    .pv-url > span[aria-hidden="true"] { display: none; }
+    .model-pill-top { max-width: 44vw; font-size: 12.5px; }
+    .pv-title { display: none; }
+    .msg-bubble.user { font-size: 15.5px; }
+    .bot-card-body, .msg-bubble.assistant { font-size: 15.5px; }
+    .pv-publish { flex-basis: 100%; }
+  }
+
+  @media (pointer: coarse) {
+    .pv-tool, .icon-btn, .card-act-btn, .pv-file, .chip, .ppc-pchip, .api-btn { -webkit-tap-highlight-color: rgba(217,119,87,.18); }
+  }
+
+  @media (orientation: landscape) and (max-height: 520px) {
+    .topbar { height: 48px; }
+    .pv-head { min-height: 44px; }
+    .pv-tool { width: 38px; height: 38px; }
+    .pv-foot { padding-top: 6px; padding-bottom: 6px; }
+    .pv-status { flex-basis: auto; }
+  }
+
+  /* === BRIEFING CONTEXTUAL + COMPLETUDE === */
+  .brief-card { border-color: rgba(217,119,87,.38); }
+  .brief-intro { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin: 0 0 2px; }
+  .brief-intro b { color: var(--text); }
+  .brief-q { display: flex; flex-direction: column; gap: 8px; }
+  .brief-label { font-size: 12.5px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .brief-label i { font-style: normal; color: var(--accent); font-family: var(--mono); font-size: 11px; }
+  .brief-opts { display: flex; flex-wrap: wrap; gap: 7px; }
+  .brief-opt {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    border-radius: 999px; padding: 7px 12px; font-size: 12.5px; cursor: pointer;
+    transition: all .15s; touch-action: manipulation;
+  }
+  .brief-opt:hover { color: var(--text); border-color: var(--border-focus); }
+  .brief-opt.on { background: var(--accent-dim); border-color: rgba(217,119,87,.6); color: var(--accent); font-weight: 600; }
+  .brief-input {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; color: var(--text); font-size: 14px; font-family: var(--sans);
+    resize: vertical; min-height: 46px; line-height: 1.5;
+  }
+  .brief-input:focus { outline: 0; border-color: var(--accent); }
+  .brief-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+  .brief-go {
+    border: 0; background: var(--accent); color: #1f1e1d; font-weight: 700; font-size: 13.5px;
+    padding: 10px 16px; border-radius: 10px; cursor: pointer; touch-action: manipulation;
+  }
+  .brief-go:hover { background: var(--accent-hover); }
+  .brief-skip {
+    border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+    font-size: 13px; padding: 10px 14px; border-radius: 10px; cursor: pointer; touch-action: manipulation;
+  }
+  .brief-skip:hover { color: var(--text); border-color: var(--border-focus); }
+  .brief-count { font-size: 12px; color: var(--text-faint); margin-left: auto; font-family: var(--mono); }
+  .brief-done { font-size: 13px; color: var(--green); }
+
+  @media (max-width: 720px) {
+    .brief-intro { font-size: 14.5px; }
+    .brief-label { font-size: 13.5px; }
+    .brief-opt { font-size: 13.5px; padding: 10px 14px; min-height: 40px; }
+    .brief-actions { flex-direction: column; align-items: stretch; }
+    .brief-go, .brief-skip { width: 100%; min-height: 46px; font-size: 14.5px; }
+    .brief-count { flex-basis: 100%; margin-left: 0; text-align: right; }
+    .brief-input { font-size: 16px; min-height: 52px; }
+  }
 </style>
 </head>
 <body>
@@ -688,7 +868,7 @@
   <main class="main">
     <header class="topbar">
       <div class="tb-left">
-        <button class="icon-btn" id="btnMenu" title="Menu">☰</button>
+        <button class="icon-btn" id="btnMenu" title="Menu" aria-label="Abrir menu">☰</button>
         <button class="model-pill-top" id="topModelLabel">Africa ▾</button>
       </div>
       <div class="tb-right">
@@ -733,7 +913,7 @@
           </div>
           <div class="composer-bar">
             <div class="composer-left">
-              <button class="attach-btn" id="btnAttach" type="button" title="Anexar foto, PDF ou arquivo">📎</button>
+              <button class="attach-btn" id="btnAttach" type="button" title="Anexar foto, PDF ou arquivo" aria-label="Anexar arquivo">📎</button>
               <select class="model-select" id="modelSelect">
                 <option value="n3on">Africa (Local)</option>
               </select>
@@ -745,7 +925,7 @@
                 <option value="research">Pesquisa</option>
               </select>
             </div>
-            <button class="send-btn" id="sendBtn" type="submit" title="Enviar" data-ready="false">↑</button>
+            <button class="send-btn" id="sendBtn" type="submit" title="Enviar" aria-label="Enviar mensagem" data-ready="false">↑</button>
           </div>
         </form>
         <p class="ppc-hint"><kbd>Enter</kbd> para enviar · <kbd>Shift</kbd> + <kbd>Enter</kbd> para nova linha</p>
@@ -765,12 +945,12 @@
         <span class="pv-title" id="pvTitle">Preview</span>
         <span class="pv-url"><span aria-hidden="true">🔒</span><a id="pvUrl" href="#" target="_blank" rel="noopener">pré-visualização local</a></span>
         <div class="pv-tools">
-          <button class="pv-tool active" id="pvDeviceDesktop" type="button" title="Desktop">🖥</button>
-          <button class="pv-tool" id="pvDeviceTablet" type="button" title="Tablet">▭</button>
-          <button class="pv-tool" id="pvDeviceMobile" type="button" title="Celular">📱</button>
-          <button class="pv-tool" id="pvRefresh" type="button" title="Recarregar preview">⟳</button>
-          <button class="pv-tool" id="pvOpen" type="button" title="Abrir versão publicada">↗</button>
-          <button class="pv-tool" id="pvClose" type="button" title="Fechar preview">✕</button>
+          <button class="pv-tool active" id="pvDeviceDesktop" type="button" title="Desktop" aria-label="Visualizar em desktop">🖥</button>
+          <button class="pv-tool" id="pvDeviceTablet" type="button" title="Tablet" aria-label="Visualizar em tablet">▭</button>
+          <button class="pv-tool" id="pvDeviceMobile" type="button" title="Celular" aria-label="Visualizar em celular">📱</button>
+          <button class="pv-tool" id="pvRefresh" type="button" title="Recarregar preview" aria-label="Recarregar preview">⟳</button>
+          <button class="pv-tool" id="pvOpen" type="button" title="Abrir versão publicada" aria-label="Abrir versão publicada">↗</button>
+          <button class="pv-tool" id="pvClose" type="button" title="Voltar ao chat" aria-label="Voltar ao chat">✕<span class="pv-close-txt">Chat</span></button>
         </div>
       </div>
       <div class="pv-files" id="pvFiles"></div>
@@ -3081,6 +3261,276 @@ introSplash.onclick = finishIntro;
       '9. Prefira padrões de componentes do 21st.dev (hero, bento grid, pricing, dashboard, navbar com blur, ' +
       'cards com borda sutil e hover elevado) recriados em HTML/CSS/JS puro.';
   };
+
+  // === INTELIGÊNCIA GENERATIVA CONTEXTUAL: briefing + completude ===
+  const PROJ_RX = /\b(site|website|landing|p[áa]gina|app|aplicativo|saas|dashboard|painel|loja|e-?commerce|portf[óo]lio|blog|sistema|plataforma|card[áa]pio)\b/i;
+  const SEG_RX = /\b(cl[íi]nica|odonto\w*|advocacia|advogad\w*|restaurante|lanchonete|academia|sal[ãa]o|barbearia|imobili[áa]ria|escola|curso|igreja|consultoria|ag[êe]ncia|startup|fintech|contabil\w*|pet|turismo|viagem|moda|beleza|est[ée]tica|oficina|transportadora|marketplace)\b/i;
+
+  const BRIEF_OBJETIVOS = {
+    site: ['Apresentar a empresa', 'Gerar contatos/leads', 'Vender um serviço', 'Mostrar portfólio'],
+    landing: ['Converter visitantes em leads', 'Vender um produto', 'Divulgar um lançamento', 'Captar inscrições'],
+    saas: ['Cadastrar novos usuários', 'Demonstrar o produto', 'Vender planos', 'Reter clientes'],
+    dashboard: ['Acompanhar métricas', 'Gerenciar pedidos', 'Controlar o financeiro', 'Monitorar a equipe'],
+    loja: ['Vender produtos', 'Mostrar catálogo', 'Receber pedidos no WhatsApp', 'Divulgar promoções'],
+    'portfólio': ['Conseguir clientes', 'Mostrar trabalhos', 'Divulgar serviços', 'Currículo/vagas'],
+    blog: ['Publicar artigos', 'Atrair tráfego (SEO)', 'Nutrir newsletter', 'Notícias da empresa'],
+    app: ['Resolver uma tarefa específica', 'Organizar informações', 'Automatizar um processo', 'Uso interno'],
+    api: ['Integrar sistemas', 'Automatizar tarefas', 'Expor dados', 'Processar arquivos']
+  };
+
+  const BRIEF_RECURSOS = {
+    site: ['Formulário de contato', 'Botão WhatsApp', 'Depoimentos', 'Galeria de fotos', 'Mapa/localização', 'Perguntas frequentes'],
+    landing: ['Formulário de captura', 'Prova social', 'FAQ', 'Contador/oferta', 'Botão WhatsApp'],
+    saas: ['Login e cadastro', 'Planos e preços', 'Dashboard do usuário', 'Integrações', 'Onboarding'],
+    dashboard: ['Gráficos', 'Tabela com filtros', 'Exportar CSV', 'Login', 'Modo escuro'],
+    loja: ['Carrinho', 'Checkout Pix/cartão', 'Filtros de produto', 'Cupom de desconto', 'WhatsApp'],
+    'portfólio': ['Galeria', 'Depoimentos', 'Formulário de contato', 'Currículo em PDF'],
+    blog: ['Busca', 'Categorias', 'Newsletter', 'Comentários'],
+    app: ['Login', 'Notificações', 'Funcionar offline', 'Modo escuro'],
+    api: ['Autenticação por chave', 'Limite de requisições', 'Logs', 'Webhook']
+  };
+
+  let briefState = null;
+  let briefCard = null;
+  let briefObserver = null;
+  let briefBypass = false;
+  let auditTries = 0;
+
+  function vibeAnalyze(text) {
+    const raw = String(text || '');
+    const t = raw.toLowerCase();
+    let tipo = 'site';
+    if (/\bdashboard|painel|admin\b/.test(t)) tipo = 'dashboard';
+    else if (/\bloja|e-?commerce|carrinho|produtos?\b/.test(t)) tipo = 'loja';
+    else if (/\bsaas|assinatura|plataforma\b/.test(t)) tipo = 'saas';
+    else if (/\bportf[óo]lio\b/.test(t)) tipo = 'portfólio';
+    else if (/\bblog|not[íi]cias|artigos?\b/.test(t)) tipo = 'blog';
+    else if (/\bapp|aplicativo|mobile\b/.test(t)) tipo = 'app';
+    else if (/\blanding\b/.test(t)) tipo = 'landing';
+    else if (/\bapi|script|automa[çc][ãa]o|bot\b/.test(t)) tipo = 'api';
+    const seg = (raw.match(SEG_RX) || [])[0] || '';
+    const marca = (raw.match(/["“']([^"”']{2,32})["”']/) || [])[1] || '';
+    return { tipo, seg, marca };
+  }
+
+  function briefQuestionHtml(n, key, label, options, multi) {
+    return '<div class="brief-q" data-q="' + key + '" data-multi="' + (multi ? '1' : '0') + '">' +
+      '<span class="brief-label"><i>' + n + '</i> ' + label + '</span>' +
+      '<div class="brief-opts">' + options.map(function (o) {
+        return '<button type="button" class="brief-opt" data-v="' + escapeHtml(o) + '">' + escapeHtml(o) + '</button>';
+      }).join('') + '</div></div>';
+  }
+
+  function openBrief(text) {
+    closeBrief();
+    const a = vibeAnalyze(text);
+    briefState = { text: text, tipo: a.tipo, seg: a.seg, marca: a.marca };
+    const obj = BRIEF_OBJETIVOS[a.tipo] || BRIEF_OBJETIVOS.site;
+    const rec = BRIEF_RECURSOS[a.tipo] || BRIEF_RECURSOS.site;
+    const card = document.createElement('div');
+    card.className = 'msg assistant brief-msg';
+    card.innerHTML = '<div class="bot-card brief-card">' +
+      '<div class="bot-card-head"><div class="bot-card-title"><span class="bot-avatar">✦</span> Alinhando o projeto <span class="bot-model">briefing</span></div></div>' +
+      '<div class="bot-card-body">' +
+        '<p class="brief-intro">Entendi que você quer <b>' + escapeHtml(a.tipo) + (a.seg ? ' para ' + escapeHtml(a.seg) : '') + '</b>. ' +
+        'Quatro perguntas rápidas e eu entrego o projeto <b>completo</b> — sem nada pela metade.</p>' +
+        briefQuestionHtml('01', 'objetivo', 'Objetivo principal', obj, false) +
+        briefQuestionHtml('02', 'publico', 'Para quem é', ['Consumidor final (B2C)', 'Empresas (B2B)', 'Uso interno da equipe', 'Público geral'], false) +
+        briefQuestionHtml('03', 'visual', 'Identidade visual', ['Africa UI (terracota + grafite)', 'Claro e minimalista', 'Escuro tecnológico', 'Colorido e vibrante', 'Elegante/serifado'], false) +
+        briefQuestionHtml('04', 'recursos', 'O que não pode faltar', rec, true) +
+        '<div class="brief-q" data-q="extra" data-multi="0"><span class="brief-label"><i>05</i> Conteúdo real (opcional)</span>' +
+        '<textarea class="brief-input" rows="2" placeholder="Nome da marca, serviços, diferenciais, contatos, referências…"></textarea></div>' +
+        '<div class="brief-actions">' +
+          '<button type="button" class="brief-go">Gerar projeto completo</button>' +
+          '<button type="button" class="brief-skip">Gerar agora</button>' +
+          '<span class="brief-count" id="briefCount">0 de 4</span>' +
+        '</div>' +
+      '</div></div>';
+    briefCard = card;
+    stage.classList.remove('empty');
+    messagesInner.appendChild(card);
+    card.scrollIntoView({ block: 'start' });
+    if (briefObserver) briefObserver.disconnect();
+    briefObserver = new MutationObserver(function () {
+      if (!briefCard || !briefState) return;
+      if (document.body.contains(briefCard)) return;
+      stage.classList.remove('empty');
+      messagesInner.appendChild(briefCard);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+    briefObserver.observe(messagesInner, { childList: true });
+    card.querySelectorAll('.brief-opt').forEach(function (btn) {
+      btn.addEventListener('click', function () { toggleBriefOpt(btn); });
+    });
+    card.querySelector('.brief-go').addEventListener('click', function () { submitBrief(false); });
+    card.querySelector('.brief-skip').addEventListener('click', function () { submitBrief(true); });
+    updateBriefCount();
+  }
+
+  function toggleBriefOpt(btn) {
+    const q = btn.closest('.brief-q');
+    if (!q) return;
+    if (q.dataset.multi === '1') {
+      btn.classList.toggle('on');
+    } else {
+      const wasOn = btn.classList.contains('on');
+      q.querySelectorAll('.brief-opt').forEach(function (b) { b.classList.remove('on'); });
+      if (!wasOn) btn.classList.add('on');
+    }
+    updateBriefCount();
+  }
+
+  function briefAnswered() {
+    const card = briefCard || messagesInner.querySelector('.brief-msg');
+    if (!card) return 0;
+    let n = 0;
+    card.querySelectorAll('.brief-q').forEach(function (q) {
+      if (q.querySelector('.brief-opt.on')) n++;
+    });
+    return n;
+  }
+
+  function updateBriefCount() {
+    const el = document.getElementById('briefCount');
+    if (el) el.textContent = briefAnswered() + ' de 4';
+  }
+
+  function closeBrief() {
+    if (briefObserver) { briefObserver.disconnect(); briefObserver = null; }
+    if (briefCard && briefCard.parentNode) briefCard.remove();
+    briefCard = null;
+    briefState = null;
+    const cur = getActive();
+    if (!cur || !cur.messages.length) renderChat();
+  }
+
+  function submitBrief(skip) {
+    if (!briefState) return;
+    const card = briefCard || messagesInner.querySelector('.brief-msg');
+    const ans = { objetivo: '', publico: '', visual: '', recursos: [], extra: '' };
+    if (!skip && card) {
+      card.querySelectorAll('.brief-q').forEach(function (q) {
+        const key = q.dataset.q;
+        const on = Array.prototype.map.call(q.querySelectorAll('.brief-opt.on'), function (b) { return b.dataset.v; });
+        if (key === 'extra') ans.extra = (q.querySelector('.brief-input').value || '').trim();
+        else if (q.dataset.multi === '1') ans.recursos = on;
+        else ans[key] = on[0] || '';
+      });
+    }
+    const b = {
+      tipo: briefState.tipo,
+      segmento: briefState.seg,
+      marca: briefState.marca,
+      objetivo: ans.objetivo,
+      publico: ans.publico,
+      visual: ans.visual,
+      recursos: ans.recursos,
+      extra: ans.extra
+    };
+    const base = briefState.text;
+    state.brief = b;
+    writeStore();
+    closeBrief();
+    const resumo = [];
+    if (b.objetivo) resumo.push('objetivo: ' + b.objetivo);
+    if (b.publico) resumo.push('público: ' + b.publico);
+    if (b.visual) resumo.push('visual: ' + b.visual);
+    if (b.recursos.length) resumo.push('recursos: ' + b.recursos.join(', '));
+    if (b.extra) resumo.push('conteúdo: ' + b.extra);
+    inp.value = base + '\n\nBriefing: ' + (resumo.length ? resumo.join(' · ') : 'decida com autonomia e entregue o projeto completo.');
+    briefBypass = true;
+    auditTries = 0;
+    composerForm.requestSubmit();
+  }
+
+  function vibeAudit(files) {
+    const issues = [];
+    const idx = files['index.html'] || files['index.htm'] || '';
+    const all = Object.keys(files).map(function (k) { return files[k]; }).join('\n');
+    if (!idx) issues.push('falta o index.html');
+    if (idx && idx.length < 2200) issues.push('index.html curto demais');
+    if (idx && !/<nav|aui-nav/i.test(idx)) issues.push('sem navegação');
+    if (idx && !/<footer|aui-footer/i.test(idx)) issues.push('sem rodapé');
+    if (idx && !/name=["']viewport["']/i.test(idx)) issues.push('sem meta viewport');
+    if (all && !/@media/i.test(all)) issues.push('sem CSS responsivo');
+    if (/lorem ipsum|todo:|fixme|placeholder text|texto de exemplo/i.test(all)) issues.push('texto de exemplo/TODO no código');
+    if (idx && !/<title>[^<]{2,}/i.test(idx)) issues.push('sem <title>');
+    if (idx && !/name=["']description["']/i.test(idx)) issues.push('sem meta description');
+    return issues;
+  }
+
+  function autoAsk(msg, depth) {
+    depth = depth || 0;
+    if (depth > 14 || !currentUser) return;
+    setTimeout(function () {
+      if (sendBtn.disabled) return autoAsk(msg, depth + 1);
+      inp.value = msg;
+      briefBypass = true;
+      composerForm.requestSubmit();
+    }, 900);
+  }
+
+  document.addEventListener('submit', function (ev) {
+    if (!ev.target || ev.target.id !== 'composerForm') return;
+    if (briefBypass) { briefBypass = false; auditTries = 0; return; }
+    if (briefState) { ev.preventDefault(); ev.stopPropagation(); return; }
+    auditTries = 0;
+    const text = (inp.value || '').trim();
+    if (!text || !currentUser) return;
+    if (Object.keys(state.files).length || state.brief) return;
+    if (!PROJ_RX.test(text) || text.length > 280) return;
+    if (!window.vibeIsOn()) { try { openVibe(); } catch (e) {} }
+    ev.preventDefault();
+    ev.stopPropagation();
+    openBrief(text);
+  }, true);
+
+  const baseVibePrompt = window.vibePrompt;
+  window.vibePrompt = function () {
+    const base = baseVibePrompt();
+    if (!base) return base;
+    let extra = '\n\n[COMPLETUDE — REGRA INVIOLÁVEL]\n' +
+      'Nunca entregue projeto pela metade. Antes de responder, verifique: (a) index.html completo com <nav>, <main> e <footer>; ' +
+      '(b) todos os textos em português, reais e específicos do negócio — zero lorem ipsum, zero "TODO", zero "..."; ' +
+      '(c) CSS responsivo com breakpoints em 720px e 480px; (d) <title>, meta description e og:title preenchidos; ' +
+      '(e) todos os links, botões, formulários e JS funcionando, sem erro no console; (f) estados vazios e de erro tratados. ' +
+      'Se o escopo não couber, reduza o número de seções — nunca a completude de cada uma. ' +
+      'Não faça novas perguntas: decida com autonomia e entregue o resultado final.';
+    const b = state.brief;
+    if (b) {
+      const l = ['Tipo de projeto: ' + b.tipo];
+      if (b.segmento) l.push('Segmento: ' + b.segmento);
+      if (b.marca) l.push('Marca citada: ' + b.marca);
+      if (b.objetivo) l.push('Objetivo: ' + b.objetivo);
+      if (b.publico) l.push('Público: ' + b.publico);
+      if (b.visual) l.push('Identidade visual: ' + b.visual);
+      if (b.recursos && b.recursos.length) l.push('Recursos obrigatórios: ' + b.recursos.join(', '));
+      if (b.extra) l.push('Conteúdo real informado: ' + b.extra);
+      extra += '\n\n[BRIEFING APROVADO PELO USUÁRIO — CUMPRA INTEGRALMENTE]\n' + l.join('\n');
+    }
+    return base + extra;
+  };
+
+  const baseFinalize = window.vibeFinalize;
+  window.vibeFinalize = async function (text) {
+    await baseFinalize(text);
+    if (!window.vibeIsOn() || !Object.keys(state.files).length) return;
+    const issues = vibeAudit(state.files);
+    if (!issues.length) {
+      setPvStatus('Projeto completo ✓ · ' + Object.keys(state.files).length + ' arquivo(s)', 'ok');
+      return;
+    }
+    if (auditTries >= 2) {
+      setPvStatus('Revisão automática esgotada: ' + issues.slice(0, 2).join(', '), 'warn');
+      return;
+    }
+    auditTries++;
+    setPvStatus('Completando: ' + issues.slice(0, 2).join(', ') + '…', 'warn');
+    autoAsk('O projeto está incompleto (' + issues.join('; ') + '). Reescreva os arquivos necessários entregando o projeto completo e finalizado: ' +
+      'sem placeholder, sem TODO, com todas as seções, responsivo e com textos reais do negócio.');
+  };
+
+  window.vibeBrief = { open: openBrief, audit: vibeAudit, analyze: vibeAnalyze };
 
   setDevice('desktop');
   switchVibeChat(activeId);
