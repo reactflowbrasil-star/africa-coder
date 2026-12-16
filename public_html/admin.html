@@ -76,6 +76,7 @@
     <button class="tab" data-t="models">🤖 Modelos</button>
     <button class="tab" data-t="plans">💳 Planos</button>
     <button class="tab" data-t="licenses">🔑 Licenças</button>
+    <button class="tab" data-t="integrations">🔌 Integrações</button>
   </div>
 
   <!-- Users -->
@@ -117,6 +118,23 @@
     </div>
     <table><thead><tr><th>Código</th><th>Plano</th><th>Usuário</th><th>Validade</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tbLics"></tbody></table>
   </div>
+
+  <!-- Integrações de API externa -->
+  <div class="card panel" id="p-integrations" style="display:none;">
+    <h3 style="font-size:15px;margin-bottom:6px;">Integrações de API externa</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">
+      Controle o que aparece no chat para os usuários. O administrador continua vendo tudo.
+    </p>
+    <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;margin-bottom:14px;cursor:pointer;">
+      <input type="checkbox" id="intEnabled" style="width:18px;height:18px;">
+      Exibir integrações de API externa no app
+    </label>
+    <div id="intProviders" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:14px;"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <button class="btn" id="btnSaveIntegrations">Salvar visibilidade</button>
+      <span id="intAdminStatus" style="font-size:12.5px;color:var(--muted);"></span>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -140,6 +158,42 @@ document.querySelectorAll('.tab').forEach(t => {
     document.getElementById('p-' + t.dataset.t).style.display = 'block';
   };
 });
+
+const INT_PROVIDERS = {
+  supabase: 'Supabase', n8n: 'n8n', vercel: 'Vercel', github: 'GitHub',
+  aws: 'AWS', azure: 'Azure', cloudflare: 'Cloudflare', netlify: 'Netlify'
+};
+
+function renderIntegrations() {
+  const box = document.getElementById('intProviders');
+  if (!box) return;
+  const flags = state.integrations || { enabled: true, hidden: [] };
+  document.getElementById('intEnabled').checked = !!flags.enabled;
+  const hidden = flags.hidden || [];
+  box.innerHTML = Object.keys(INT_PROVIDERS).map(function (k) {
+    const off = hidden.indexOf(k) !== -1;
+    return '<label style="display:flex;align-items:center;gap:8px;font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 11px;cursor:pointer;">' +
+      '<input type="checkbox" class="int-visible" data-p="' + k + '" ' + (off ? '' : 'checked') + ' style="width:16px;height:16px;">' +
+      INT_PROVIDERS[k] + '</label>';
+  }).join('');
+}
+
+async function saveIntegrations() {
+  const st = document.getElementById('intAdminStatus');
+  const enabled = document.getElementById('intEnabled').checked;
+  const hidden = [];
+  document.querySelectorAll('.int-visible').forEach(function (i) {
+    if (!i.checked) hidden.push(i.dataset.p);
+  });
+  try {
+    st.textContent = 'Salvando…';
+    const r = await api('integrations_flags_save', { enabled: enabled, hidden: hidden });
+    state.integrations = { enabled: r.enabled, hidden: r.hidden };
+    st.textContent = r.enabled
+      ? 'Salvo · integrações visíveis (' + (8 - r.hidden.length) + ' provedores)'
+      : 'Salvo · integrações ocultas para usuários';
+  } catch (e) { st.textContent = 'Erro: ' + e.message; }
+}
 
 async function loadDashboard() {
   try {
@@ -196,6 +250,8 @@ async function loadDashboard() {
         <td>${p.daily_limit}/dia</td>
         <td>${p.slug!=='free'?`<button class="btn-sm btn-danger" onclick="delPlan(${p.id})">✕</button>`:'-'}</td>
       </tr>`).join('');
+
+    renderIntegrations();
 
     document.getElementById('tbLics').innerHTML = state.licenses.map(l => `
       <tr>
@@ -269,6 +325,7 @@ document.getElementById('btnGenLic').onclick = async () => {
   loadDashboard();
 };
 
+document.getElementById('btnSaveIntegrations')?.addEventListener('click', saveIntegrations);
 document.getElementById('btnLoginAdmin').onclick = async () => {
   const errEl = document.getElementById('lErr');
   errEl.textContent = '';

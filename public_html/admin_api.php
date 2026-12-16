@@ -48,6 +48,11 @@ try {
             enabled INTEGER DEFAULT 1,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS app_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT DEFAULT '',
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
         CREATE TABLE IF NOT EXISTS licenses (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             code TEXT NOT NULL UNIQUE,
@@ -148,9 +153,15 @@ if ($action === 'dashboard') {
     $plans = $pdo->query("SELECT * FROM plans ORDER BY price_brl ASC")->fetchAll(PDO::FETCH_ASSOC);
     $models = $pdo->query("SELECT * FROM models_catalog ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC);
     $licenses = $pdo->query("SELECT l.*, p.name AS plan_name FROM licenses l LEFT JOIN plans p ON p.id = l.plan_id ORDER BY l.id DESC")->fetchAll(PDO::FETCH_ASSOC);
+    $flagRows = $pdo->query("SELECT key, value FROM app_settings WHERE key LIKE 'integrations.%'")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $integrations = [
+        'enabled' => ($flagRows['integrations.enabled'] ?? '1') === '1',
+        'hidden' => json_decode((string) ($flagRows['integrations.hidden'] ?? '[]'), true) ?: [],
+    ];
     echo json_encode([
         'ok' => true,
         'admin' => $admin,
+        'integrations' => $integrations,
         'stats' => [
             'users' => count($users),
             'active_users' => count(array_filter($users, fn($x) => ($x['status'] ?? 'active') === 'active')),
@@ -163,6 +174,28 @@ if ($action === 'dashboard') {
         'models' => $models,
         'licenses' => $licenses,
     ]);
+    exit;
+}
+
+// Integrações de API externa: visibilidade global e por provedor
+if ($action === 'integrations_flags') {
+    $rows = $pdo->query("SELECT key, value FROM app_settings WHERE key LIKE 'integrations.%'")->fetchAll(PDO::FETCH_KEY_PAIR);
+    echo json_encode([
+        'ok' => true,
+        'enabled' => ($rows['integrations.enabled'] ?? '1') === '1',
+        'hidden' => json_decode((string) ($rows['integrations.hidden'] ?? '[]'), true) ?: [],
+    ]);
+    exit;
+}
+
+if ($action === 'integrations_flags_save') {
+    $enabled = !empty($body['enabled']) ? '1' : '0';
+    $hidden = array_values(array_filter(array_map('strval', (array) ($body['hidden'] ?? [])), fn($v) => $v !== ''));
+    $st = $pdo->prepare("INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)
+                         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP");
+    $st->execute(['integrations.enabled', $enabled]);
+    $st->execute(['integrations.hidden', json_encode($hidden)]);
+    echo json_encode(['ok' => true, 'enabled' => $enabled === '1', 'hidden' => $hidden]);
     exit;
 }
 

@@ -818,6 +818,111 @@
     .brief-count { flex-basis: 100%; margin-left: 0; text-align: right; }
     .brief-input { font-size: 16px; min-height: 52px; }
   }
+
+  /* === UI PROFISSIONAL (camada de refinamento) === */
+  :root {
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.28);
+    --shadow-md: 0 10px 30px -14px rgba(0,0,0,.6);
+    --shadow-lg: 0 32px 80px -28px rgba(0,0,0,.7);
+    --ring: 0 0 0 3px rgba(217,119,87,.26);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+  * { -webkit-tap-highlight-color: transparent; }
+  ::selection { background: rgba(217,119,87,.3); }
+  :focus-visible { outline: none; box-shadow: var(--ring); }
+  .topbar {
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    border-bottom-color: rgba(255,255,255,.07);
+  }
+  .api-btn, .btn-primary, .btn-ghost, .pv-tool, .pv-publish, .send-btn, .brief-opt, .brief-go, .brief-skip {
+    transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease;
+  }
+  .api-btn:hover, .btn-ghost:hover { border-color: rgba(217,119,87,.42); color: var(--text); }
+  .api-btn:active, .btn-primary:active, .btn-ghost:active, .pv-publish:active, .brief-go:active { transform: translateY(1px); }
+  .btn-primary, .pv-publish, .send-btn[data-ready="true"] { box-shadow: 0 8px 22px -12px rgba(217,119,87,.75); }
+  .btn-primary:hover, .pv-publish:hover { box-shadow: 0 12px 30px -12px rgba(217,119,87,.9); }
+  .modal { box-shadow: var(--shadow-lg); border-color: rgba(255,255,255,.09); }
+  .bot-card { box-shadow: var(--shadow-md); }
+  .msg-row { animation: ui-in .22s ease both; }
+  @keyframes ui-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .msg-bubble { line-height: 1.68; }
+  .msg-bubble.assistant h2, .msg-bubble.assistant h3 { letter-spacing: -.012em; }
+  .msg-bubble.assistant p { margin: 0 0 .72em; }
+  input, textarea, select { transition: border-color .16s ease, box-shadow .16s ease; }
+  input:focus, textarea:focus, select:focus { border-color: rgba(217,119,87,.55); box-shadow: var(--ring); outline: none; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,.13); border-radius: 999px;
+    border: 3px solid transparent; background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.22); background-clip: content-box; }
+  .pv-empty-orb { box-shadow: 0 0 70px -12px rgba(217,119,87,.5); }
+  .pv-publish { letter-spacing: .01em; }
+  .quick-chip:hover { border-color: rgba(217,119,87,.45); }
+
+  /* === INTEGRAÇÕES & MCP === */
+  .int-lead { font-size: 13px; color: var(--text-muted); margin: 0 0 4px; line-height: 1.6; }
+  .int-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
+  .int-card {
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: var(--radius-md); padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .int-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .int-title { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .int-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); }
+  .int-dot.ok { background: #5cb87a; box-shadow: 0 0 10px rgba(92,184,122,.6); }
+  .int-dot.err { background: #e06a5a; box-shadow: 0 0 10px rgba(224,106,90,.55); }
+  .int-doc { font-size: 11.5px; color: var(--text-faint); text-decoration: none; }
+  .int-doc:hover { color: var(--accent); }
+  .int-hint { margin: 0; font-size: 12px; color: var(--text-faint); }
+  .int-fields { display: flex; flex-direction: column; gap: 8px; }
+  .int-field { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--text-muted); }
+  .int-field input {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; color: var(--text); font-size: 13px; font-family: var(--mono); width: 100%;
+  }
+  .int-actions { display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+  .int-actions .btn-primary, .int-actions .btn-ghost { padding: 7px 12px; font-size: 12.5px; }
+  .int-del {
+    margin-left: auto; border: 1px solid var(--border); background: transparent; color: var(--text-faint);
+    border-radius: 8px; width: 30px; height: 30px; cursor: pointer; font-size: 12px;
+  }
+  .int-del:hover { color: #e06a5a; border-color: rgba(224,106,90,.5); }
+  .int-msg { margin: 0; font-size: 11.5px; color: var(--text-faint); min-height: 14px; }
+  .int-db {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border: 1px dashed rgba(217,119,87,.4); border-radius: var(--radius-md);
+    padding: 12px; margin-top: 14px; background: rgba(217,119,87,.04);
+  }
+  .int-db-info { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--text-muted); }
+  .int-db-info strong { color: var(--text); font-size: 13.5px; }
+  .int-result { margin-top: 10px; }
+  .int-env-head { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .int-env {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-family: var(--mono); font-size: 12px; color: var(--text);
+    overflow-x: auto; margin: 0; line-height: 1.6;
+  }
+  .int-foot {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .int-empty { color: var(--text-faint); font-size: 13px; margin: 0; }
+
+  @media (max-width: 720px) {
+    .int-grid { grid-template-columns: 1fr; }
+    .int-db { flex-direction: column; align-items: stretch; }
+    .int-db .btn-primary { width: 100%; min-height: 44px; }
+    .int-field input { font-size: 16px; }
+    .int-foot .btn-ghost { width: 100%; min-height: 44px; }
+    .int-actions .btn-primary, .int-actions .btn-ghost { min-height: 40px; }
+    .int-del { width: 40px; height: 40px; }
+  }
 </style>
 </head>
 <body>
@@ -878,6 +983,7 @@
         <button class="api-btn" id="btnShareChat" title="Compartilhar conversa">🔗 Compartilhar</button>
         <button class="api-btn" id="btnOpenGh">🐙 GitHub</button>
         <button class="api-btn" id="btnPreview" title="Preview ao vivo + publicação automática">⧉ Preview</button>
+        <button class="api-btn" id="btnOpenIntegrations" title="Integrações, MCPs e banco de dados">🔌 Integrações</button>
         <button class="api-btn" id="btnOpenSkills">⚡ Skills & Plugins</button>
         <button class="api-btn" id="btnOpenApi">⚙ API</button>
       </div>
@@ -948,6 +1054,8 @@
           <button class="pv-tool active" id="pvDeviceDesktop" type="button" title="Desktop" aria-label="Visualizar em desktop">🖥</button>
           <button class="pv-tool" id="pvDeviceTablet" type="button" title="Tablet" aria-label="Visualizar em tablet">▭</button>
           <button class="pv-tool" id="pvDeviceMobile" type="button" title="Celular" aria-label="Visualizar em celular">📱</button>
+          <button class="pv-tool" id="pvRefine" type="button" title="Refinar com componentes 21st.dev" aria-label="Refinar com componentes 21st.dev">✨</button>
+          <button class="pv-tool" id="pvDb" type="button" title="Criar banco de dados (DirectAdmin)" aria-label="Criar banco de dados">🗄</button>
           <button class="pv-tool" id="pvRefresh" type="button" title="Recarregar preview" aria-label="Recarregar preview">⟳</button>
           <button class="pv-tool" id="pvOpen" type="button" title="Abrir versão publicada" aria-label="Abrir versão publicada">↗</button>
           <button class="pv-tool" id="pvClose" type="button" title="Voltar ao chat" aria-label="Voltar ao chat">✕<span class="pv-close-txt">Chat</span></button>
@@ -1152,6 +1260,29 @@
 </div>
 
 <!-- Modal Skills & Plugins -->
+<div class="modal-bg" id="integrationsModal">
+  <div class="modal int-modal" style="width:min(920px,100%);max-height:90dvh;overflow-y:auto;">
+    <div class="modal-head">
+      <h2>🔌 Integrações &amp; MCP</h2>
+      <button class="icon-btn" id="btnCloseIntegrations" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <p class="int-lead">Conecte uma vez e use em todos os projetos. As chaves ficam no servidor — o navegador só recebe versões mascaradas.</p>
+    <div id="integrationsGrid" class="int-grid"></div>
+    <div class="int-db">
+      <div class="int-db-info">
+        <strong>Banco de dados MySQL</strong>
+        <span id="intDbHint">Verificando DirectAdmin…</span>
+      </div>
+      <button class="btn-primary" id="btnProvisionDb" type="button">Criar banco do projeto</button>
+    </div>
+    <div id="intDbResult" class="int-result" hidden></div>
+    <div class="int-foot">
+      <button class="btn-ghost" id="btnMcpDownload" type="button">⬇ Baixar mcp.json</button>
+      <span id="intStatus" class="modal-status"></span>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="skillsModal">
   <div class="modal" style="width:min(620px,100%);max-height:88dvh;overflow-y:auto;">
     <div class="modal-head">
@@ -2561,6 +2692,7 @@ function applySqlUser(user, state) {
   const isAdmin = (user.email || '').toLowerCase() === 'agenciaafricaweb@gmail.com' || user.role === 'admin' || user.is_admin;
   const admBtn = document.getElementById('btnAdminLink');
   if (admBtn) admBtn.style.display = isAdmin ? 'inline-block' : 'none';
+  if (window.vibeIntegrations && window.vibeIntegrations.refresh) window.vibeIntegrations.refresh();
   enforceTrialGuard(user);
   const initials = (user.name || 'AF').split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
   userAvatar.textContent = initials;
@@ -3495,7 +3627,19 @@ introSplash.onclick = finishIntro;
       '(c) CSS responsivo com breakpoints em 720px e 480px; (d) <title>, meta description e og:title preenchidos; ' +
       '(e) todos os links, botões, formulários e JS funcionando, sem erro no console; (f) estados vazios e de erro tratados. ' +
       'Se o escopo não couber, reduza o número de seções — nunca a completude de cada uma. ' +
-      'Não faça novas perguntas: decida com autonomia e entregue o resultado final.';
+      'Não faça novas perguntas: decida com autonomia e entregue o resultado final.' +
+      '\n\n[COMPONENTES 21st.dev — RECEITAS OBRIGATÓRIAS]\n' +
+      'Reconstrua estes padrões em HTML/CSS puro usando as classes aui-*:\n' +
+      '• Navbar (aui-nav): logo + 4 links + CTA primário; abaixo de 720px vira menu compacto.\n' +
+      '• Hero: aui-h1 com clamp(2rem, 6vw, 4rem), aui-lead, dois CTAs (aui-btn-primary e aui-btn) e aui-glow ao fundo.\n' +
+      '• Bento grid: aui-grid com 3 a 6 aui-card de tamanhos diferentes, cada um com aui-card-icon e aui-h2.\n' +
+      '• Prova social: faixa com números ou logos em aui-badge.\n' +
+      '• Planos: 3 aui-card, o do meio destacado com borda accent e aui-badge "mais popular".\n' +
+      '• Depoimentos: cards com iniciais em círculo, nome e função.\n' +
+      '• CTA final: bloco com aui-glow e um único botão primário.\n' +
+      '• Footer (aui-footer): 3 a 4 colunas com links reais e copyright.\n' +
+      'Interações: hover eleva o card (translateY(-2px) + sombra), links com sublinhado animado, foco visível.\n' +
+      'Não use imagens externas quebradas: prefira gradientes, SVG inline e iniciais.';
     const b = state.brief;
     if (b) {
       const l = ['Tipo de projeto: ' + b.tipo];
@@ -3514,6 +3658,12 @@ introSplash.onclick = finishIntro;
   const baseFinalize = window.vibeFinalize;
   window.vibeFinalize = async function (text) {
     await baseFinalize(text);
+    if (Object.keys(state.files).length && !state.pvOpened) {
+      state.pvOpened = true;
+      try { openVibe(); } catch (e) {}
+      writeStore();
+      setPvStatus('Preview ao vivo · ' + Object.keys(state.files).length + ' arquivo(s)', 'ok');
+    }
     if (!window.vibeIsOn() || !Object.keys(state.files).length) return;
     const issues = vibeAudit(state.files);
     if (!issues.length) {
@@ -3531,6 +3681,189 @@ introSplash.onclick = finishIntro;
   };
 
   window.vibeBrief = { open: openBrief, audit: vibeAudit, analyze: vibeAnalyze };
+
+  // === INTEGRAÇÕES & MCP ===
+  const escAttr = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  const intModal = document.getElementById('integrationsModal');
+  const intGrid = document.getElementById('integrationsGrid');
+  let intCatalog = {}, intSaved = {}, intMeta = {}, intDbInfo = {};
+
+  async function intFetch(action, payload) {
+    if (!authToken) throw new Error('Entre na sua conta para usar integrações.');
+    const res = await fetch('integrations.php?action=' + action, {
+      method: payload ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json', 'X-Auth-Token': authToken },
+      body: payload ? JSON.stringify(payload) : undefined
+    });
+    const data = await res.json().catch(function () { return { ok: false, error: 'Resposta inválida do servidor' }; });
+    if (!res.ok && data.error) throw new Error(data.error);
+    return data;
+  }
+
+  function intSetStatus(msg, kind) {
+    const el = document.getElementById('intStatus');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'modal-status' + (kind ? ' ' + kind : '');
+  }
+
+  function intCardHtml(key, p) {
+    const conf = intSaved[key] || {};
+    const meta = intMeta[key] || {};
+    const st = meta.status || 'unknown';
+    const dot = st === 'ok' ? 'ok' : (st === 'error' ? 'err' : 'idle');
+    const fields = p.fields.map(function (f) {
+      return '<label class="int-field"><span>' + escapeHtml(f.l) + '</span>' +
+        '<input data-k="' + escAttr(f.k) + '" type="' + (f.secret ? 'password' : 'text') + '"' +
+        ' placeholder="' + escAttr(f.ph || '') + '" value="' + escAttr(conf[f.k] || '') + '"' +
+        ' autocomplete="off" spellcheck="false"></label>';
+    }).join('');
+    return '<article class="int-card" data-p="' + escAttr(key) + '">' +
+      '<header class="int-head"><div class="int-title"><span class="int-dot ' + dot + '"></span><strong>' + escapeHtml(p.label) + '</strong></div>' +
+      '<a class="int-doc" href="' + escAttr(p.docs) + '" target="_blank" rel="noopener">docs ↗</a></header>' +
+      '<p class="int-hint">' + escapeHtml(p.hint) + '</p>' +
+      '<div class="int-fields">' + fields + '</div>' +
+      '<div class="int-actions"><button class="btn-primary int-save" type="button">Salvar</button>' +
+      '<button class="btn-ghost int-test" type="button">Testar</button>' +
+      '<button class="int-del" type="button" title="Remover integração">✕</button></div>' +
+      '<p class="int-msg">' + escapeHtml(meta.message || '') + '</p></article>';
+  }
+
+  function intRender() {
+    if (!intGrid) return;
+    const keys = Object.keys(intCatalog);
+    if (!keys.length) { intGrid.innerHTML = '<p class="int-empty">Carregando provedores…</p>'; return; }
+    intGrid.innerHTML = keys.map(function (k) { return intCardHtml(k, intCatalog[k]); }).join('');
+    intGrid.querySelectorAll('.int-card').forEach(function (card) {
+      const provider = card.dataset.p;
+      const read = function () {
+        const cfg = {};
+        card.querySelectorAll('input[data-k]').forEach(function (i) { cfg[i.dataset.k] = i.value.trim(); });
+        return cfg;
+      };
+      card.querySelector('.int-save').addEventListener('click', async function () {
+        intSetStatus('Salvando ' + provider + '…');
+        try {
+          await intFetch('save', { provider: provider, config: read() });
+          intSetStatus(provider + ' salvo.', 'ok');
+          await intLoad();
+        } catch (e) { intSetStatus(e.message, 'err'); }
+      });
+      card.querySelector('.int-test').addEventListener('click', async function () {
+        intSetStatus('Testando ' + provider + '…');
+        try {
+          const r = await intFetch('test', { provider: provider });
+          intSetStatus(r.message || (r.ok ? 'Conexão OK' : 'Falhou'), r.ok ? 'ok' : 'err');
+          await intLoad();
+        } catch (e) { intSetStatus(e.message, 'err'); }
+      });
+      card.querySelector('.int-del').addEventListener('click', async function () {
+        try {
+          await intFetch('delete', { provider: provider });
+          intSetStatus(provider + ' removido.');
+          await intLoad();
+        } catch (e) { intSetStatus(e.message, 'err'); }
+      });
+    });
+  }
+
+  async function intLoad() {
+    try {
+      const pair = await Promise.all([intFetch('providers'), intFetch('list')]);
+      intCatalog = pair[0].providers || {};
+      intDbInfo = pair[0].db || {};
+      intSaved = pair[1].saved || {};
+      intMeta = pair[1].meta || {};
+      intRender();
+      const hint = document.getElementById('intDbHint');
+      if (hint) {
+        hint.textContent = intDbInfo.configured
+          ? 'DirectAdmin conectado em ' + (intDbInfo.host || 'servidor') + ' · projeto ' + (state.slug || '—')
+          : 'DirectAdmin não configurado no servidor (VIBE_DA_HOST / USER / PASS).';
+      }
+    } catch (e) {
+      intSetStatus(e.message, 'err');
+      if (intGrid) intGrid.innerHTML = '<p class="int-empty">' + escapeHtml(e.message) + '</p>';
+    }
+  }
+
+  async function intFlags() {
+    const btn = document.getElementById('btnOpenIntegrations');
+    if (!authToken) { if (btn) btn.style.display = ''; return; }
+    try {
+      const r = await intFetch('flags');
+      if (btn) btn.style.display = (r.enabled || r.is_admin) ? '' : 'none';
+      if (!r.enabled && !r.is_admin && intModal) intModal.classList.remove('open');
+    } catch (e) { /* silencioso */ }
+  }
+
+  function intOpen() {
+    if (!currentUser) { authModal.classList.add('open'); return; }
+    if (intModal) intModal.classList.add('open');
+    intLoad();
+    intFlags();
+  }
+
+  const btnInt = document.getElementById('btnOpenIntegrations');
+  if (btnInt) btnInt.addEventListener('click', intOpen);
+  const btnIntClose = document.getElementById('btnCloseIntegrations');
+  if (btnIntClose) btnIntClose.addEventListener('click', function () { intModal.classList.remove('open'); });
+  if (intModal) intModal.addEventListener('click', function (ev) { if (ev.target === intModal) intModal.classList.remove('open'); });
+
+  const btnMcp = document.getElementById('btnMcpDownload');
+  if (btnMcp) btnMcp.addEventListener('click', async function () {
+    try {
+      const r = await intFetch('mcp');
+      const blob = new Blob([r.json], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mcp.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      intSetStatus('mcp.json gerado com ' + Object.keys(r.mcpServers).length + ' servidor(es).', 'ok');
+    } catch (e) { intSetStatus(e.message, 'err'); }
+  });
+
+  async function provisionDb() {
+    if (!currentUser) { authModal.classList.add('open'); return; }
+    const box = document.getElementById('intDbResult');
+    intSetStatus('Criando banco no DirectAdmin…');
+    try {
+      const r = await intFetch('db_create', { slug: state.slug || 'app' });
+      if (box) {
+        box.hidden = false;
+        box.innerHTML = '<div class="int-env-head">Banco criado · copie as variáveis para o projeto</div>' +
+          '<pre class="int-env">' + escapeHtml(r.env) + '</pre>';
+      }
+      state.db = { database: r.database, user: r.user, host: r.host, port: r.port };
+      writeStore();
+      intSetStatus('Banco ' + r.database + ' criado.', 'ok');
+    } catch (e) { intSetStatus(e.message, 'err'); }
+  }
+  const btnDb = document.getElementById('btnProvisionDb');
+  if (btnDb) btnDb.addEventListener('click', provisionDb);
+  const pvDb = document.getElementById('pvDb');
+  if (pvDb) pvDb.addEventListener('click', intOpen);
+
+  window.vibeIntegrations = { open: intOpen, load: intLoad, provision: provisionDb, refresh: intFlags };
+  if (currentUser) intFlags();
+
+  // === 21st.dev: refino de componentes sob demanda ===
+  function refine21() {
+    if (!Object.keys(state.files).length) { setPvStatus('Gere o projeto primeiro.', 'warn'); return; }
+    if (!currentUser) { authModal.classList.add('open'); return; }
+    inp.value = 'Refine o projeto aplicando o design system Africa UI com componentes no padrão 21st.dev: ' +
+      'navbar com blur e CTA, hero com glow e gradiente sutil, bento grid de features, cards com hover elevado, ' +
+      'seção de planos, depoimentos e footer completo. Mantenha todo o conteúdo e devolva TODOS os arquivos completos.';
+    briefBypass = true;
+    composerForm.requestSubmit();
+  }
+  const pvRefine = document.getElementById('pvRefine');
+  if (pvRefine) pvRefine.addEventListener('click', refine21);
 
   setDevice('desktop');
   switchVibeChat(activeId);

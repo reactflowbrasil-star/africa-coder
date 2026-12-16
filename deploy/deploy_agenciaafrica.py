@@ -22,6 +22,7 @@ PUBLIC = os.path.join(ROOT, "public_html")
 VIBE_FILES = [
     "coder/index.html",
     "coder/vibe.php",
+    "coder/integrations.php",
     "sites/.htaccess",
     "sites/_shared/africa-ui.css",
 ]
