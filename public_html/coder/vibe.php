@@ -51,7 +51,7 @@ $cfg = [
     'github_repo'   => (string) vibe_cfg('github_repo', 'reactflowbrasil-star/africa-coder'),
     'github_branch' => (string) vibe_cfg('github_branch', 'main'),
     'sites_dir'     => rtrim((string) vibe_cfg('sites_dir', $root . '/sites'), '/'),
-    'base_url'      => rtrim((string) vibe_cfg('base_url', 'https://agenciaafrica.com.br/stream/sites'), '/'),
+    'base_url'      => rtrim((string) vibe_cfg('base_url', 'https://agenciaafrica.com.br/sites'), '/'),
     'repo_sites_path' => trim((string) vibe_cfg('repo_sites_path', 'public_html/sites'), '/'),
 ];
 

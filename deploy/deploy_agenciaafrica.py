@@ -18,26 +18,30 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC = os.path.join(ROOT, "public_html")
 
-UPLOAD_FILES = [
+# Arquivos do vibe coding (padrão)
+VIBE_FILES = [
+    "coder/index.html",
+    "coder/vibe.php",
+    "sites/.htaccess",
+    "sites/_shared/africa-ui.css",
+]
+
+# Demais arquivos do app: use --all com cuidado (o servidor pode ter versões mais novas)
+CORE_FILES = [
     "index.html",
     "landing.html",
     "admin.html",
     "auth.php",
-    "api.php",
     "admin_api.php",
     "plugin_exec.php",
     ".htaccess",
-    "coder/index.html",
     "coder/auth.php",
     "coder/plugin_exec.php",
-    "coder/vibe.php",
-    "sites/_shared/africa-ui.css",
-    "sites/.htaccess",
 ]
 
-REMOTE_ROOT = os.environ.get(
-    "AGENCIA_FTP_PATH", "domains/agenciaafrica.com.br/public_html/stream"
-)
+UPLOAD_FILES = VIBE_FILES
+
+REMOTE_ROOT = os.environ.get("AGENCIA_FTP_PATH", "public_html")
 
 
 def existing_files():
@@ -92,6 +96,9 @@ def deploy_directadmin(files):
 
 
 def main():
+    if "--all" in sys.argv:
+        global UPLOAD_FILES
+        UPLOAD_FILES = VIBE_FILES + CORE_FILES
     files = existing_files()
     if not files:
         print("Nada para enviar.")
