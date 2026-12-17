@@ -93,7 +93,7 @@
   border-radius: 24px;
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
-  padding: 20px 18px 16px 18px;
+  padding: 18px 18px 16px 18px;
   transition: background-color 0.25s ease, border-color 0.2s ease, box-shadow 0.25s ease;
 }
 
@@ -112,13 +112,13 @@
   color: var(--text-primary);
   font-family: inherit;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
   font-weight: 400;
   letter-spacing: -0.011em;
-  min-height: 28px;
+  min-height: 30px;
   max-height: 140px;
   padding: 0 2px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   user-select: text;
   transition: color 0.2s ease;
 }
@@ -131,7 +131,7 @@
 
 
 .aic-pill-control {
-  height: 38px;
+  height: 36px;
   border-radius: 9999px;
   background: var(--pill-bg);
   border: 1px solid var(--pill-border);
@@ -164,16 +164,16 @@
 
 
 .aic-add-files-btn {
-  width: 38px;
-  padding: 0 10px;
+  width: 36px;
+  padding: 0 12px;
   justify-content: flex-start;
 }
 
 
 .aic-add-files-btn:hover,
 .aic-add-files-btn.expanded {
-  width: 116px;
-  padding: 0 13px 0 11px;
+  width: 122px;
+  padding: 0 14px 0 12px;
 }
 
 
@@ -181,10 +181,10 @@
   opacity: 0;
   transform: translateX(-6px);
   white-space: nowrap;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.011em;
-  margin-left: 7px;
+  margin-left: 8px;
   transition:
     opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -200,9 +200,9 @@
 
 
 .aic-mode-btn {
-  padding: 0 13px 0 15px;
+  padding: 0 12px 0 14px;
   gap: 7px;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.011em;
 }
@@ -214,9 +214,9 @@
 
 
 .aic-model-trigger-btn {
-  height: 38px;
+  height: 36px;
   border-radius: 9999px;
-  padding: 0 11px 0 7px;
+  padding: 0 12px 0 9px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -224,7 +224,7 @@
   border: 1px solid transparent;
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.011em;
   cursor: pointer;
@@ -715,18 +715,18 @@
 }
 .composer-box.aic-root:focus-within { box-shadow: none; border-color: transparent; }
 .aic-composer-card .ppc-field { margin-bottom: 0; }
-.aic-composer-card .aic-prompt-input { margin-bottom: 14px; min-height: 30px; }
+.aic-composer-card .aic-prompt-input { margin-bottom: 16px; min-height: 32px; }
 
-.aic-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
+.aic-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; }
 .aic-bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .aic-rel { position: relative; display: inline-flex; }
 .aic-chevron { color: var(--chevron-color, #9e9da6); flex-shrink: 0; margin-top: 1px; }
 
 .aic-mode-pop {
-  position: absolute; left: 0; bottom: 46px; width: 168px; border-radius: 18px; padding: 6px; z-index: 60;
+  position: absolute; left: 0; bottom: 44px; width: 168px; border-radius: 18px; padding: 6px; z-index: 60;
 }
 .aic-model-pop {
-  position: absolute; left: 0; bottom: 46px; width: 288px; max-height: min(62vh, 460px); overflow: auto;
+  position: absolute; left: 0; bottom: 44px; width: 288px; max-height: min(62vh, 460px); overflow: auto;
   border-radius: 20px; padding: 8px; z-index: 60;
 }
 .aic-mode-menu-item {
@@ -737,7 +737,7 @@
 .aic-check { color: var(--accent-coral, #e87b58); display: inline-flex; }
 
 .aic-model-badge {
-  width: 24px; height: 24px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center;
   background: #0d0d10; border: 1px solid rgba(255,255,255,.1); font-size: 10px; color: #9e9da6; flex-shrink: 0;
 }
 .aic-model-label { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
@@ -745,7 +745,7 @@
 .aic-model-effort { color: var(--text-secondary); }
 
 .aic-icon-pill {
-  width: 38px; height: 38px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center;
   background: var(--pill-bg); border: 1px solid var(--pill-border); box-shadow: var(--pill-inset);
   color: var(--icon-primary); font-size: 15px; cursor: pointer; transition: background .18s ease, border-color .18s ease;
 }
@@ -779,7 +779,7 @@
 .aic-effort-pill.active { background: var(--filter-active-bg); border-color: var(--filter-active-border); color: var(--text-primary); }
 
 .aic-submit-btn {
-  width: 40px; height: 40px; border-radius: 9999px; flex-shrink: 0; cursor: pointer;
+  width: 38px; height: 38px; border-radius: 9999px; flex-shrink: 0; cursor: pointer;
   background: var(--submit-bg); border: 1px solid var(--submit-border); color: var(--submit-color);
   font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
   transition: all .18s ease;
@@ -792,23 +792,43 @@
   .aic-model-pop { width: min(288px, calc(100vw - 48px)); }
   .aic-model-name { max-width: 96px; }
   .aic-add-files-label { display: none; }
-  .aic-pill-control.aic-add-files-btn { width: 38px; padding: 0; justify-content: center; }
+  .aic-pill-control.aic-add-files-btn { width: 36px; padding: 0; justify-content: center; }
 }
 
 /* rótulo do botão de arquivos sempre visível e barra compacta */
 .aic-add-files-btn { width: auto; padding: 0 12px; gap: 7px; }
 .aic-add-files-btn .aic-add-files-label { max-width: 120px; opacity: 1; display: inline-block; }
-.aic-bar-left { gap: 6px; }
-.aic-icon-pill { width: 34px; height: 34px; font-size: 14px; }
-.aic-model-name { max-width: 118px; }
+.aic-bar-left { gap: 8px; }
+.aic-icon-pill { width: 36px; height: 36px; font-size: 15px; }
+.aic-model-name { max-width: 132px; }
 .aic-glass-popover.aic-popover-hidden { visibility: hidden; }
 .aic-glass-popover.aic-popover-visible { visibility: visible; }
 
-.aic-more-pop { position: absolute; left: 0; bottom: 46px; width: 196px; border-radius: 18px; padding: 6px; z-index: 60; }
+.aic-more-pop { position: absolute; left: 0; bottom: 44px; width: 196px; border-radius: 18px; padding: 6px; z-index: 60; }
 .aic-more-item {
   width: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 0; border-radius: 10px;
   background: none; color: var(--text-primary); font-size: 13.5px; font-family: inherit; text-align: left; cursor: pointer;
 }
 .aic-more-item:hover { background: var(--menu-item-hover); }
-.aic-composer-card .ppc-platforms { margin-top: 10px; gap: 5px; }
-.aic-composer-card .ppc-pchip { height: 27px; padding: 0 10px; font-size: 12.5px; }
+.aic-composer-card .ppc-platforms {
+  margin-top: 14px; gap: 6px; row-gap: 8px;
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px; margin-bottom: 10px;
+}
+.aic-composer-card .ppc-platforms::-webkit-scrollbar { display: none; }
+@media (max-width: 560px) {
+  .aic-composer-card .ppc-platforms { flex-wrap: wrap; overflow-x: visible; padding-bottom: 0; margin-bottom: 0; }
+}
+.aic-composer-card .ppc-pchip { height: 29px; padding: 0 11px; font-size: 12px; gap: 5px; flex: 0 0 auto; white-space: nowrap; }
+
+/* Ajustes móveis (vêm por último para vencer a regra do rótulo sempre visível) */
+@media (max-width: 560px) {
+  .aic-composer-card { padding: 16px 14px 14px; }
+  .aic-add-files-btn { width: 36px; padding: 0; gap: 0; justify-content: center; }
+  .aic-add-files-btn .aic-add-files-label { display: none; }
+  .aic-bar { flex-wrap: wrap; row-gap: 8px; gap: 8px; }
+  .aic-bar-left { flex: 1 1 100%; gap: 6px; }
+  .aic-submit-btn { margin-left: auto; }
+  .aic-model-trigger-btn { padding: 0 10px 0 8px; }
+  .aic-model-name { max-width: 104px; }
+}

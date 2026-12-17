@@ -26,6 +26,7 @@ VIBE_FILES = [
     "coder/voice-input.js",
     "coder/thinking-orb.js",
     "coder/dot-orb.js",
+    "coder/flying-orb.js",
     "coder/composer.js",
     "coder/composer.css",
     "coder/sonar-grid.js",
