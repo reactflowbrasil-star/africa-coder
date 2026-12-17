@@ -5,8 +5,8 @@ header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
 $DEFAULT_UPSTREAM = 'https://generativelanguage.googleapis.com/v1beta/openai';
-if (is_file(__DIR__ . '/config.local.php')) {
-    require_once __DIR__ . '/config.local.php';
+foreach ([__DIR__ . '/config.local.php', dirname(__DIR__) . '/config.local.php'] as $__cfg) {
+    if (is_file($__cfg)) { require_once $__cfg; break; }
 }
 $DEFAULT_API_KEY = defined('DEFAULT_API_KEY') ? DEFAULT_API_KEY : (getenv('GEMINI_API_KEY') ?: '');
 $OPENHANDS_UPSTREAM = 'https://llm-proxy.app.all-hands.dev/v1';

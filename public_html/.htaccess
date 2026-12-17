@@ -1,6 +1,7 @@
 RewriteEngine On
 # Nunca servir o diretório de dados (SQLite, sessões, caches)
 RewriteRule ^\.data(/|$) - [F,L]
+RewriteRule (^|/)config\.local\.php$ - [F,L]
 RewriteRule ^admin/?$ admin.html [L]
 RewriteRule ^landing/?$ index.html [L]
 RewriteRule ^lp/?$ index.html [L]
