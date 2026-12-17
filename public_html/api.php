@@ -74,6 +74,27 @@ if (preg_match('#/(v1|openai)$#i', $base) && strpos($path, '/v1/') === 0) {
     $url = $base . $path;
 }
 
+// Persona global do sistema: injeta como system message quando o cliente não envia uma.
+if ($method === 'POST' && strpos($path, 'chat/completions') !== false) {
+    $req = json_decode($raw, true);
+    if (is_array($req) && is_array($req['messages'] ?? null)) {
+        $hasSystem = false;
+        foreach ($req['messages'] as $m) {
+            if (($m['role'] ?? '') === 'system') { $hasSystem = true; break; }
+        }
+        if (!$hasSystem) {
+            $personaFile = __DIR__ . '/persona.txt';
+            if (is_file($personaFile)) {
+                $persona = trim((string) file_get_contents($personaFile));
+                if ($persona !== '') {
+                    array_unshift($req['messages'], ['role' => 'system', 'content' => $persona]);
+                    $raw = json_encode($req);
+                }
+            }
+        }
+    }
+}
+
 $isStream = ($method === 'POST' && preg_match('/"stream"\s*:\s*true/i', $raw) === 1);
 
 $headers = [

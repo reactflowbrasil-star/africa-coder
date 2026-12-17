@@ -21,7 +21,10 @@ PUBLIC = os.path.join(ROOT, "public_html")
 
 # Arquivos do vibe coding (padrão)
 VIBE_FILES = [
+    "persona.txt",
+    "api.php",
     "coder/index.html",
+    "coder/api.php",
     "coder/vibe.php",
     "coder/integrations.php",
     "coder/voice-input.js",

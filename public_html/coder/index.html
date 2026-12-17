@@ -1426,7 +1426,8 @@
     <div class="field">
       <label>Persona / Modo do Agente</label>
       <select id="personaPreset">
-        <option value="n3on">Africa/Claw (Operador Sênior · Padrão)</option>
+        <option value="global">Uncensored · Persona Global (Padrão do sistema)</option>
+        <option value="n3on">Africa/Claw (Operador Sênior)</option>
         <option value="uncensored">Irrestrito / Uncensored (Direto · Sem Moralismo)</option>
         <option value="build">/build — Engenharia & Código Completo</option>
         <option value="fix">/fix — Diagnóstico & Correção Cirúrgica</option>
@@ -1662,20 +1663,65 @@ let apiCfg = JSON.parse(localStorage.getItem('africa_claw_api') || JSON.stringif
     { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (Free)' }
   ],
   selectedModel: 'gemini-2.5-flash',
-  persona: 'n3on',
+  persona: 'global',
   systemPrompt: PERSONA_PROMPTS.n3on,
   temperature: 0.2,
   maxTokens: 8192
 }));
-if (!apiCfg.systemPrompt || !apiCfg.systemPrompt.includes('/modo-deus')) apiCfg.systemPrompt = PERSONA_PROMPTS.n3on;
+if (!apiCfg.systemPrompt) apiCfg.systemPrompt = PERSONA_PROMPTS.n3on;
 if (apiCfg.temperature === undefined) apiCfg.temperature = 0.2;
 if (!apiCfg.maxTokens || apiCfg.maxTokens < 8192) apiCfg.maxTokens = 8192;
 
+// Persona global do sistema (public_html/persona.txt). Fonte única: o proxy também injeta
+// esse texto quando a requisição chega sem mensagem de sistema.
+const PERSONA_SEED = '2026-12-17-uncensored-global-2';
+function defaultSystemPrompt() {
+  return PERSONA_PROMPTS.global || PERSONA_PROMPTS.n3on;
+}
+function withGlobalPersona(base) {
+  const g = PERSONA_PROMPTS.global;
+  if (!g) return base || PERSONA_PROMPTS.n3on;
+  if (!base) return g;
+  return base.includes(g.slice(0, 60)) ? base : g + '\n\n' + base;
+}
+// apiCfg.persona_seed registra qual versão da persona global já foi aplicada.
+function applyPersonaSeed() {
+  const g = PERSONA_PROMPTS.global;
+  if (!g) return;
+  if (apiCfg.persona_seed !== PERSONA_SEED) {
+    apiCfg.persona = 'global';
+    apiCfg.systemPrompt = g;
+    apiCfg.persona_seed = PERSONA_SEED;
+    try { saveApiCfg(); } catch {}
+    return;
+  }
+  // Persona "global" é espelho de persona.txt: edição local é sobrescrita.
+  if (apiCfg.persona === 'global' && apiCfg.systemPrompt !== g) {
+    apiCfg.systemPrompt = g;
+    try { saveApiCfg(); } catch {}
+  }
+}
+(async () => {
+  try {
+    const r = await fetch('../persona.txt', { cache: 'no-cache' });
+    if (!r.ok) return;
+    const txt = (await r.text()).trim();
+    if (!txt) return;
+    PERSONA_PROMPTS.global = txt;
+    applyPersonaSeed();
+    if ((apiCfg.persona || 'global') === 'global') {
+      personaPreset.value = 'global';
+      sysPromptInput.value = txt;
+    }
+  } catch {}
+})();
+
 tempInput.oninput = () => tempLbl.textContent = tempInput.value;
 tokInput.oninput = () => tokLbl.textContent = tokInput.value;
-personaPreset.onchange = () => { sysPromptInput.value = PERSONA_PROMPTS[personaPreset.value] || PERSONA_PROMPTS.n3on; };
+personaPreset.onchange = () => { sysPromptInput.value = PERSONA_PROMPTS[personaPreset.value] || defaultSystemPrompt(); };
 
 function saveApiCfg() {
+  apiCfg.persona_seed = PERSONA_SEED;
   localStorage.setItem('africa_claw_api', JSON.stringify(apiCfg));
   if (typeof syncStateToSql === 'function') syncStateToSql();
 }
@@ -1808,8 +1854,8 @@ function openApiModal() {
   providerPreset.value = apiCfg.provider || 'gemini';
   apiBaseUrl.value = apiCfg.baseUrl || '';
   apiKeyInput.value = apiCfg.apiKey || '';
-  personaPreset.value = apiCfg.persona || 'n3on';
-  sysPromptInput.value = apiCfg.systemPrompt || PERSONA_PROMPTS.n3on;
+  personaPreset.value = apiCfg.persona || 'global';
+  sysPromptInput.value = apiCfg.systemPrompt || defaultSystemPrompt();
   tempInput.value = apiCfg.temperature ?? 0.2;
   tempLbl.textContent = tempInput.value;
   tokInput.value = apiCfg.maxTokens || 2048;
@@ -1929,7 +1975,7 @@ document.getElementById('btnSaveApi').onclick = async () => {
   apiCfg.baseUrl = apiBaseUrl.value.trim();
   apiCfg.apiKey = apiKeyInput.value.trim();
   apiCfg.persona = personaPreset.value;
-  apiCfg.systemPrompt = sysPromptInput.value.trim() || PERSONA_PROMPTS.n3on;
+  apiCfg.systemPrompt = sysPromptInput.value.trim() || defaultSystemPrompt();
   apiCfg.temperature = parseFloat(tempInput.value);
   apiCfg.maxTokens = parseInt(tokInput.value, 10);
   saveApiCfg();
@@ -2732,9 +2778,10 @@ function matchAutoSkill(s, userText) {
 
 async function runRealExtensions(userText) {
   const profile = currentProfile();
-  let sys = (!isAdminUser() && PERSONA_PROMPTS[profile.persona])
+  const modePersona = (!isAdminUser() && PERSONA_PROMPTS[profile.persona])
     ? PERSONA_PROMPTS[profile.persona]
-    : (apiCfg.systemPrompt || PERSONA_PROMPTS.n3on);
+    : (apiCfg.systemPrompt || '');
+  let sys = withGlobalPersona(modePersona);
   const triggeredSkills = skills.filter(s => matchAutoSkill(s, userText));
   const badges = [];
 
@@ -3052,7 +3099,12 @@ function applySqlUser(user, state) {
 
   if (state) {
     if (state.api_cfg) {
-      apiCfg = { ...apiCfg, ...state.api_cfg };
+      const incoming = { ...state.api_cfg };
+      if (incoming.persona_seed !== PERSONA_SEED) {
+        delete incoming.persona;
+        delete incoming.systemPrompt;
+      }
+      apiCfg = { ...apiCfg, ...incoming };
       localStorage.setItem('africa_claw_api', JSON.stringify(apiCfg));
       populateModels(apiCfg.models);
     }
@@ -3081,6 +3133,7 @@ function applySqlUser(user, state) {
     renderSidebar();
     renderChat();
   }
+  applyPersonaSeed();
 }
 
 window.syncStateToSql = function() {
