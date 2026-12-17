@@ -1,222 +1,265 @@
-/* Sonar Grid — port vanilla (canvas, zero deps) do componente de n1m4mz:
-   grade de pontos com anéis de sonar que expandem onde você toca, pings
-   ambientes mantêm o fundo vivo e um anel já está no ar no primeiro paint.
-   Estático com prefers-reduced-motion. */
+/* SonarGrid — port vanilla (canvas, zero deps) do componente de n1m4mz.
+   Grade de pontos que responde a toques com anéis de sonar; pings ambientes
+   mantêm o campo vivo e o primeiro paint já mostra um anel em expansão.
+   Fica parado quando nada está vivo, pausa fora da tela/aba oculta e desenha
+   grade estática com prefers-reduced-motion.
+
+   Uso declarativo:
+     <div data-sonar='{"spacing":26,"baseOpacity":0.14}' data-sonar-color="var(--accent)">
+       ...conteúdo por cima...
+     </div>
+
+   Uso programático:
+     const grid = SonarGrid.create(host, { spacing: 26, interactive: true }); */
 (function () {
   'use strict';
 
+  const MAX_DPR = 2;
+  const TAU = Math.PI * 2;
+
   const DEFAULTS = {
-    color: '#6366f1',
-    useThemeColor: true,
-    speed: 260,
-    spacing: 26,
-    amplitude: 2.2,
-    pingEvery: 2.4,
-    ringWidth: 90,
-    baseOpacity: 0.28,
-    interactive: true
+    spacing: 26,        // distância entre pontos (px CSS)
+    dotRadius: 1.4,     // raio do ponto em repouso
+    baseOpacity: 0.28,  // opacidade do repouso (0–1)
+    color: '',          // CSS color; vazio = cor computada do canvas (herda o tema)
+    pingEvery: 2.4,     // segundos entre pings ambientes (0 desliga)
+    speed: 260,         // velocidade da frente de onda (px/s)
+    ringWidth: 90,      // espessura da frente de onda (px)
+    amplitude: 2.2,     // crescimento do ponto no pico da onda (0 = nenhum)
+    interactive: true,  // ping onde o usuário toca/clica
+    maxRings: 6,        // anéis simultâneos (os mais antigos saem primeiro)
+    seedPing: true,     // começa com um anel já em expansão
+    pingArea: [0.15, 0.2, 0.85, 0.8] // área dos pings: [x0, y0, x1, y1] em frações
   };
 
   const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function parseColor(input) {
-    const s = String(input || '').trim();
-    let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
-    if (m) {
-      let hex = m[1];
-      if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
-      return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
-    }
-    m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(s);
-    if (m) return [+m[1], +m[2], +m[3]];
-    return [99, 102, 241];
+  function resolveColor(input) {
+    const raw = String(input || '').trim();
+    if (!raw) return '';
+    if (raw[0] === '#') return raw;
+    // Aceita var(--x) e afins resolvendo no documento.
+    const probe = document.createElement('span');
+    probe.style.color = raw;
+    probe.style.display = 'none';
+    (document.body || document.documentElement).appendChild(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return resolved && resolved !== 'rgba(0, 0, 0, 0)' ? resolved : raw;
   }
 
-  function themeColor() {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-    return raw || DEFAULTS.color;
-  }
-
-  function create(canvas, options) {
-    if (!canvas) return null;
+  function create(target, options) {
+    if (!target) return null;
     const opt = Object.assign({}, DEFAULTS, options || {});
+
+    // Aceita um <canvas> já no markup (posicionado por CSS) ou um container.
+    const isCanvas = target.tagName === 'CANVAS';
+    const canvas = isCanvas ? target : document.createElement('canvas');
+    const host = isCanvas ? (target.parentElement || target) : target;
+
+    if (isCanvas) {
+      canvas.setAttribute('aria-hidden', 'true');
+      if (!canvas.classList.contains('sonar-canvas')) canvas.classList.add('sonar-canvas');
+    } else {
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      canvas.setAttribute('aria-hidden', 'true');
+      canvas.className = 'sonar-canvas';
+      canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';
+      host.insertBefore(canvas, host.firstChild);
+    }
+    host.classList.add('sonar-host');
+
+    const fixed = resolveColor(opt.color);
+    if (fixed) canvas.style.color = fixed;
+
     const ctx = canvas.getContext('2d');
-    const rgb = parseColor(opt.useThemeColor ? themeColor() : opt.color);
-    const still = reduceMotion();
-    const ALPHA_STEPS = 14;
+    if (!ctx) return null;
 
-    let width = 0, height = 0, dpr = 1, basePath = null;
-    const TAU = Math.PI * 2;
-    let pings = [];
-    let raf = 0;
-    let last = 0;
-    let nextAmbient = 0;
-    let running = false;
-    let visible = true;
+    let width = 0, height = 0;
+    let raf = 0, timer = 0;
+    let visible = true, seeded = false, destroyed = false;
+    let stroke = '';
+    let nextPing = performance.now() + opt.pingEvery * 1000;
+    let rings = [];
 
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      basePath = new Path2D();
-      const step = opt.spacing, r = 1.15;
-      for (let gy = step / 2; gy < height; gy += step) {
-        for (let gx = step / 2; gx < width; gx += step) {
-          basePath.moveTo(gx + r, gy);
-          basePath.arc(gx, gy, r, 0, TAU);
-        }
-      }
-      if (still) paint(0);
-    }
+    const readColor = () => { stroke = getComputedStyle(canvas).color; };
 
-    function ping(x, y, bornOffset) {
-      pings.push({ x: x, y: y, born: performance.now() - (bornOffset || 0) });
-      if (pings.length > 14) pings.shift();
-    }
+    const addRing = (x, y, born) => {
+      rings.push({ x, y, born });
+      while (rings.length > opt.maxRings) rings.shift();
+    };
 
-    function maxRadius() {
-      return Math.hypot(width, height) * 1.15;
-    }
+    const draw = (now) => {
+      const lifetime = (Math.hypot(width, height) + opt.ringWidth) / opt.speed;
+      rings = rings.filter((r) => (now - r.born) / 1000 < lifetime);
+      const live = rings.map((r) => {
+        const age = (now - r.born) / 1000;
+        const radius = age * opt.speed;
+        return { x: r.x, y: r.y, radius, reach: radius + opt.ringWidth, fade: 1 - age / lifetime };
+      });
 
-    function paint(now) {
       ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = stroke;
 
-      const limit = maxRadius();
-      const rings = [];
-      const alive = [];
-      for (const p of pings) {
-        const radius = ((now - p.born) / 1000) * opt.speed;
-        if (radius < limit) { rings.push({ x: p.x, y: p.y, radius: radius }); alive.push(p); }
-      }
-      pings = alive;
+      const cols = Math.ceil(width / opt.spacing) + 1;
+      const rows = Math.ceil(height / opt.spacing) + 1;
+      const offsetX = (width - (cols - 1) * opt.spacing) / 2;
+      const offsetY = (height - (rows - 1) * opt.spacing) / 2;
 
-      ctx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + opt.baseOpacity + ')';
-      if (basePath) ctx.fill(basePath);
-
-      if (!rings.length) return;
-
-      const half = opt.ringWidth / 2;
-      const step = opt.spacing;
-      const buckets = Array.from({ length: ALPHA_STEPS }, () => null);
-
-      for (const ring of rings) {
-        const reach = ring.radius + half;
-        const fade = Math.max(0, 1 - ring.radius / limit);
-        if (fade <= 0.01) continue;
-        const x0 = Math.max(step / 2, ring.x - reach), x1 = Math.min(width, ring.x + reach);
-        const y0 = Math.max(step / 2, ring.y - reach), y1 = Math.min(height, ring.y + reach);
-        const gx0 = Math.ceil((x0 - step / 2) / step) * step + step / 2;
-        const gy0 = Math.ceil((y0 - step / 2) / step) * step + step / 2;
-
-        for (let gy = gy0; gy < y1; gy += step) {
-          for (let gx = gx0; gx < x1; gx += step) {
-            const dx = gx - ring.x, dy = gy - ring.y;
-            const d = Math.hypot(dx, dy) || 1;
-            const band = 1 - Math.abs(d - ring.radius) / half;
-            if (band <= 0) continue;
-            const intensity = Math.pow(band, 1.6) * fade;
-            if (intensity <= 0.02) continue;
-            const b = Math.min(ALPHA_STEPS - 1, Math.round(intensity * (ALPHA_STEPS - 1)));
-            const px = gx + (dx / d) * opt.amplitude * 4 * intensity;
-            const py = gy + (dy / d) * opt.amplitude * 4 * intensity;
-            const r = 1.15 + intensity * 1.5;
-            if (!buckets[b]) buckets[b] = new Path2D();
-            buckets[b].moveTo(px + r, py);
-            buckets[b].arc(px, py, r, 0, TAU);
+      // Passo 1: todo ponto em repouso num único path e um único fill.
+      const hot = [];
+      ctx.globalAlpha = opt.baseOpacity;
+      ctx.beginPath();
+      for (let i = 0; i < cols; i++) {
+        const cx = offsetX + i * opt.spacing;
+        for (let j = 0; j < rows; j++) {
+          const cy = offsetY + j * opt.spacing;
+          let energy = 0;
+          for (let k = 0; k < live.length; k++) {
+            const r = live[k];
+            if (Math.abs(cx - r.x) > r.reach || Math.abs(cy - r.y) > r.reach) continue;
+            const dist = Math.abs(Math.hypot(cx - r.x, cy - r.y) - r.radius);
+            if (dist >= opt.ringWidth) continue;
+            const t = 1 - dist / opt.ringWidth;
+            const e = t * t * (3 - 2 * t) * r.fade; // smoothstep, esmaece com a idade
+            if (e > energy) energy = e;
+          }
+          if (energy < 0.01) {
+            ctx.moveTo(cx + opt.dotRadius, cy);
+            ctx.arc(cx, cy, opt.dotRadius, 0, TAU);
+          } else {
+            hot.push(cx, cy, energy);
           }
         }
       }
+      ctx.fill();
 
-      for (let b = 0; b < ALPHA_STEPS; b++) {
-        const path = buckets[b];
-        if (!path) continue;
-        const t = b / (ALPHA_STEPS - 1);
-        const alpha = Math.min(1, opt.baseOpacity + t * 0.8);
-        ctx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha.toFixed(3) + ')';
-        ctx.save();
-        ctx.translate(0, 0);
-        ctx.fill(path);
-        ctx.restore();
+      // Passo 2: só os pontos na frente de onda recebem alpha e raio próprios.
+      for (let i = 0; i < hot.length; i += 3) {
+        const energy = hot[i + 2];
+        ctx.globalAlpha = opt.baseOpacity + (1 - opt.baseOpacity) * energy;
+        ctx.beginPath();
+        ctx.arc(hot[i], hot[i + 1], opt.dotRadius * (1 + opt.amplitude * energy), 0, TAU);
+        ctx.fill();
       }
-    }
+      ctx.globalAlpha = 1;
+    };
 
-    function isActive() {
-      return !opt.activeWhen || opt.activeWhen();
-    }
-
-    function frame(now) {
-      if (!running) return;
-      if (!isActive()) { last = now; raf = requestAnimationFrame(frame); return; }
-      if (now - last > 22) {
-        last = now;
-        if (now > nextAmbient) {
-          nextAmbient = now + opt.pingEvery * 1000;
-          ping(width * (0.18 + Math.random() * 0.64), height * (0.22 + Math.random() * 0.56), 0);
+    const resize = () => {
+      if (destroyed) return;
+      const rect = host.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!seeded) {
+        seeded = true;
+        const a = opt.pingArea;
+        if (opt.seedPing && !reduceMotion()) {
+          addRing(width * (a[0] + (a[2] - a[0]) * 0.68), height * (a[1] + (a[3] - a[1]) * 0.34), performance.now() - 500);
         }
-        paint(now);
       }
-      raf = requestAnimationFrame(frame);
-    }
+      draw(performance.now());
+    };
 
-    function start() {
-      if (running || still || !visible) return;
-      running = true;
-      last = 0;
-      nextAmbient = performance.now() + opt.pingEvery * 1000;
-      raf = requestAnimationFrame(frame);
-    }
+    const scheduleIdle = (delay) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => tick(performance.now()), Math.max(16, delay));
+    };
 
-    function stop() {
-      running = false;
-      if (raf) cancelAnimationFrame(raf);
+    const isActive = () => !opt.activeWhen || opt.activeWhen();
+
+    const tick = (now) => {
       raf = 0;
-    }
+      if (destroyed || !visible || document.hidden) return;
+      if (!isActive()) return;
+      if (reduceMotion()) {
+        rings = [];
+        draw(now);
+        return;
+      }
+      if (opt.pingEvery > 0 && now >= nextPing) {
+        const a = opt.pingArea;
+        addRing(width * (a[0] + Math.random() * (a[2] - a[0])), height * (a[1] + Math.random() * (a[3] - a[1])), now);
+        nextPing = now + opt.pingEvery * 1000;
+      }
+      draw(now);
+      if (rings.length > 0) raf = requestAnimationFrame(tick);
+      else if (opt.pingEvery > 0) scheduleIdle(nextPing - now);
+    };
+
+    const wake = () => {
+      if (destroyed) return;
+      if (!raf) {
+        window.clearTimeout(timer);
+        raf = requestAnimationFrame(tick);
+      }
+    };
 
     const onPointerDown = (ev) => {
-      if (!opt.interactive || still) return;
-      if (ev.target.closest('button,a,input,textarea,select,label,.messages,.composer-wrap')) return;
-      const rect = canvas.getBoundingClientRect();
-      ping(ev.clientX - rect.left, ev.clientY - rect.top, 0);
-      start();
+      if (!opt.interactive || reduceMotion()) return;
+      if (ev.target && ev.target.closest && ev.target.closest('button,a,input,textarea,select,label,.messages,.composer-wrap')) return;
+      const rect = host.getBoundingClientRect();
+      addRing(ev.clientX - rect.left, ev.clientY - rect.top, performance.now());
+      wake();
     };
+    const onVisibility = () => { if (!document.hidden) wake(); };
 
-    const onVisibility = () => {
-      if (document.hidden) stop(); else start();
-    };
-
+    readColor();
     resize();
-    ping(width * 0.5, height * 0.42, 700);
 
-    if (!still) {
-      if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
-      else window.addEventListener('resize', resize);
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver((entries) => {
-          visible = entries.some(e => e.isIntersecting);
-          if (visible) start(); else stop();
-        }, { threshold: 0.05 }).observe(canvas);
-      }
-      document.addEventListener('visibilitychange', onVisibility);
-      if (opt.interactive) (canvas.parentElement || document).addEventListener('pointerdown', onPointerDown);
-      start();
-    } else {
-      paint(performance.now());
-    }
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
+    if (ro) ro.observe(host); else window.addEventListener('resize', resize);
+
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver((entries) => {
+        visible = entries.some((e) => e.isIntersecting);
+        if (visible) wake();
+      }, { threshold: 0 })
+      : null;
+    if (io) io.observe(host);
+
+    const mo = new MutationObserver(() => { readColor(); wake(); });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
+
+    const moHost = new MutationObserver(() => {
+      if (isActive()) wake();
+      else { cancelAnimationFrame(raf); raf = 0; }
+    });
+    moHost.observe(host, { attributes: true, attributeFilter: ['class'] });
+
+    host.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('visibilitychange', onVisibility);
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.addEventListener) mq.addEventListener('change', wake);
+    wake();
 
     return {
-      ping: ping,
-      refresh: resize,
-      stop: stop,
-      start: start,
+      el: host,
+      canvas,
+      ping(x, y) { addRing(x, y, performance.now()); wake(); },
+      refresh() { readColor(); resize(); wake(); },
+      setOptions(next) {
+        Object.assign(opt, next || {});
+        if (next && next.color) canvas.style.color = resolveColor(next.color);
+        readColor();
+        resize();
+        wake();
+      },
       destroy() {
-        stop();
+        destroyed = true;
+        cancelAnimationFrame(raf);
+        window.clearTimeout(timer);
+        if (ro) ro.disconnect(); else window.removeEventListener('resize', resize);
+        if (io) io.disconnect();
+        mo.disconnect();
+        moHost.disconnect();
+        host.removeEventListener('pointerdown', onPointerDown);
         document.removeEventListener('visibilitychange', onVisibility);
-        (canvas.parentElement || document).removeEventListener('pointerdown', onPointerDown);
-        window.removeEventListener('resize', resize);
+        if (mq.removeEventListener) mq.removeEventListener('change', wake);
+        canvas.remove();
       }
     };
   }
@@ -226,14 +269,17 @@
       if (el.dataset.sonarReady) return;
       el.dataset.sonarReady = '1';
       let cfg = {};
-      try { cfg = JSON.parse(el.getAttribute('data-sonar') || '{}'); } catch { cfg = {}; }
+      try { cfg = JSON.parse(el.getAttribute('data-sonar') || '{}'); } catch (e) { cfg = {}; }
+      const colorAttr = el.getAttribute('data-sonar-color');
+      if (colorAttr && !cfg.color) cfg.color = colorAttr;
       const activeSel = el.getAttribute('data-sonar-active');
       if (activeSel) cfg.activeWhen = () => !!el.closest(activeSel);
-      create(el, cfg);
+      const grid = create(el, cfg);
+      if (grid) el.sonarGrid = grid;
     });
   }
 
-  window.SonarGrid = { create: create, boot: boot };
+  window.SonarGrid = { create, boot, defaults: DEFAULTS };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();

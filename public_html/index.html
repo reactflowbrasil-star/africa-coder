@@ -60,7 +60,11 @@
   .btn-ghost:hover { transform: translateY(-2px); border-color: var(--accent); }
 
   /* Hero */
-  .hero { padding: clamp(56px, 10vw, 110px) 0 64px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .hero { padding: clamp(56px, 10vw, 110px) 0 64px; text-align: center; display: flex; flex-direction: column; align-items: center;
+    position: relative; overflow: hidden; }
+  .hero > *:not(.sonar-canvas) { position: relative; z-index: 1; }
+  .hero .sonar-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .hero .sonar-canvas { opacity: .7; } }
   .orb {
     position: relative; width: 118px; height: 118px; margin-bottom: 24px;
     display: flex; align-items: center; justify-content: center;
@@ -160,7 +164,8 @@
 </nav>
 
 <main class="wrap">
-  <section class="hero">
+  <section class="hero" data-sonar-color="var(--accent)"
+    data-sonar='{"spacing":26,"dotRadius":1.4,"baseOpacity":0.2,"speed":250,"ringWidth":100,"amplitude":2.4,"pingEvery":2.8,"maxRings":6,"pingArea":[0.22,0.18,0.78,0.82]}'>
     <div class="orb"><span>CLAW</span><div class="orb-ring"></div></div>
     <div class="pill">SEM BARREIRAS · VOCÊ DITA AS REGRAS</div>
     <h1>A IA <span>Uncensored</span> Feita Para Quem Constrói de Verdade.</h1>
@@ -271,5 +276,6 @@
     <strong>AFRICA/CODER</strong> · Sem barreiras, você dita as regras. · <a href="/coder/" style="color:var(--accent);">Acessar Sistema</a>
   </div>
 </footer>
+<script src="/coder/sonar-grid.js?v=20261217a" defer></script>
 </body>
 </html>
