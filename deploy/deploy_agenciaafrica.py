@@ -8,6 +8,7 @@ Ordem de preferência:
 Uso:
     python3 deploy/deploy_agenciaafrica.py            # envia tudo
     python3 deploy/deploy_agenciaafrica.py --dry-run  # lista os arquivos
+    python3 deploy/deploy_agenciaafrica.py --only=admin.html,admin_api.php  # só alguns
 """
 
 import json
@@ -107,9 +108,16 @@ def deploy_directadmin(files):
 
 
 def main():
+    global UPLOAD_FILES
     if "--all" in sys.argv:
-        global UPLOAD_FILES
         UPLOAD_FILES = VIBE_FILES + CORE_FILES
+    for arg in sys.argv:
+        if arg.startswith("--only="):
+            wanted = {f.strip() for f in arg.split("=", 1)[1].split(",") if f.strip()}
+            UPLOAD_FILES = [f for f in VIBE_FILES + CORE_FILES if f in wanted]
+            missing = wanted - set(UPLOAD_FILES)
+            if missing:
+                print("[aviso] fora do manifesto:", ", ".join(sorted(missing)))
     files = existing_files()
     if not files:
         print("Nada para enviar.")

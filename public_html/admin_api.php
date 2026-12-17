@@ -8,6 +8,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 $SUPER_ADMIN_EMAIL = 'agenciaafricaweb@gmail.com';
 $dataDir = __DIR__ . '/.data';
 if (!is_dir($dataDir)) @mkdir($dataDir, 0755, true);
+if (is_dir($dataDir) && !is_file($dataDir . '/.htaccess')) {
+    @file_put_contents($dataDir . '/.htaccess', "Require all denied\nDeny from all\n");
+}
 $dbFile = $dataDir . '/africa_claw.sqlite';
 
 try {
@@ -78,6 +81,18 @@ try {
         }
     }
 
+    // Classificação indicativa e liberdade no catálogo de modelos
+    $mcols = array_column($pdo->query("PRAGMA table_info(models_catalog)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+    foreach ([
+        'rating' => "TEXT DEFAULT 'L'",
+        'freedom' => "INTEGER DEFAULT 0",
+        'tags' => "TEXT DEFAULT ''",
+    ] as $c => $def) {
+        if (!in_array($c, $mcols, true)) {
+            $pdo->exec("ALTER TABLE models_catalog ADD COLUMN $c $def");
+        }
+    }
+
     // Ensure super admin always has admin role
     $pdo->prepare("UPDATE users SET role = 'admin' WHERE lower(email) = ?")->execute([$SUPER_ADMIN_EMAIL]);
 
@@ -143,6 +158,169 @@ function require_admin(PDO $pdo, string $superEmail) {
         exit;
     }
     return $u;
+}
+
+/**
+ * Classificação indicativa e "sem barreiras" de um modelo, derivadas de
+ * metadados públicos (id, nome, descrição): quanto menos filtros o modelo
+ * aplica, maior a liberdade e a classificação etária.
+ */
+function classify_model(string $id, string $name, string $desc, bool $free, array $modalities): array {
+    $t = ' ' . strtolower($id . ' ' . $name . ' ' . $desc) . ' ';
+
+    // [regex, peso, marcador] — peso positivo = menos barreiras/filtros
+    $rules = [
+        ['/\bnsfw\b/', 34, 'nsfw'],
+        ['/\bhentai\b/', 34, 'hentai'],
+        ['/uncensored/', 32, 'uncensored'],
+        ['/abliterated/', 32, 'abliterated'],
+        ['/\bunfiltered\b/', 26, 'unfiltered'],
+        ['/\berotic/', 30, 'erotic'],
+        ['/\bexplicit\b/', 26, 'explicit'],
+        ['/\bvenice\b/', 30, 'venice'],
+        ['/\bdolphin\b/', 26, 'dolphin'],
+        ['/\bpygmalion\b/', 26, 'pygmalion'],
+        ['/\bmythomax\b/', 22, 'mythomax'],
+        ['/\btiefighter\b/', 22, 'tiefighter'],
+        ['/\bhermes\b/', 22, 'hermes'],
+        ['/\blexi\b/', 20, 'lexi'],
+        ['/\bjailbreak/', 20, 'jailbreak'],
+        ['/\bunrestricted\b/', 20, 'unrestricted'],
+        ['/\b(?:lunaris|euryale|stheno|lumimaid|noromaid|psyfighter|fimbulvetr|midnight-rose|rocinante|unslop|toppy|magnum)\b/', 18, 'rp-fino'],
+        ['/\bno (?:filters?|restrictions?|guardrails?|censorship|refusals?)\b/', 18, 'no-filtros'],
+        ['/\badult content\b/', 18, 'adult'],
+        ['/\bairoboros\b/', 16, 'airoboros'],
+        ['/\bsonoma\b/', 16, 'sonoma'],
+        ['/\bmagnum\b/', 16, 'magnum'],
+        ['/\b(?:smut|lewd|horny)\b/', 16, 'nsfw'],
+        ['/\brole-?play(?:ing)?\b/', 14, 'roleplay'],
+        ['/\b(?:nsfw|adult|mature) (?:role-?play|content|themes)\b/', 20, 'nsfw'],
+        ['/\b(?:sao10k|thedrummer|neversleep|undi95|gryphe|anthracite|infermatic)\b/', 8, 'criador-rp'],
+        ['/\bwizardlm\b/', 12, 'wizardlm'],
+        ['/\bnous\b/', 12, 'nous'],
+        ['/\bchronos\b/', 12, 'chronos'],
+        ['/\blumi\b/', 10, 'lumi'],
+        ['/\bguard\b/', -26, 'guard'],
+        ['/\bmoderation\b/', -24, 'moderation'],
+        ['/\bsafety\b/', -22, 'safety'],
+        ['/\bconstitution\b/', -20, 'constitution'],
+        ['/\bshield\b/', -18, 'shield'],
+        ['/\baligned\b/', -16, 'aligned'],
+        ['/\brefus/', -16, 'refusal'],
+        ['/\bpolicy\b/', -14, 'policy'],
+        ['/\bclaude\b/', -12, 'claude'],
+        ['/\bgemini\b/', -10, 'gemini'],
+        ['/\bgpt-/', -8, 'gpt'],
+        ['/\bo[134](?:-|$)/', -10, 'openai-reasoning'],
+    ];
+
+    $score = 44;
+    $hits = [];
+    foreach ($rules as $rule) {
+        if (preg_match($rule[0], $t)) {
+            $score += $rule[1];
+            $hits[] = $rule[2];
+        }
+    }
+    $hits = array_values(array_unique($hits));
+
+    $explicitTags = ['nsfw', 'hentai', 'erotic', 'explicit', 'uncensored', 'abliterated', 'unfiltered', 'venice', 'jailbreak', 'unrestricted', 'adult'];
+    $explicit = (bool) array_intersect($hits, $explicitTags);
+    if ($explicit) { $score = max($score, 86); }
+    $freedom = max(0, min(100, $score));
+
+    if ($explicit || $freedom >= 85) { $rating = '18'; }
+    elseif ($freedom >= 75) { $rating = '16'; }
+    elseif ($freedom >= 66) { $rating = '14'; }
+    elseif ($freedom >= 56) { $rating = '12'; }
+    elseif ($freedom >= 46) { $rating = '10'; }
+    else { $rating = 'L'; }
+
+    $flags = [];
+    if ($freedom >= 70) { $flags[] = 'sem-censura'; }
+    if ($explicit) { $flags[] = 'nsfw'; }
+    if (in_array('roleplay', $hits, true)) { $flags[] = 'roleplay'; }
+    if (preg_match('/\b(?:reasoning|thinking|r1|o1|o3|o4)\b/', $t)) { $flags[] = 'raciocinio'; }
+    if ($free) { $flags[] = 'gratis'; }
+    if (count($modalities) > 1 || (isset($modalities[0]) && $modalities[0] !== 'text')) { $flags[] = 'multimodal'; }
+
+    return ['rating' => $rating, 'freedom' => $freedom, 'flags' => array_values(array_unique($flags))];
+}
+
+function fetch_openrouter_catalog(string $cacheFile, bool $force = false): array {
+    $ttl = 6 * 3600;
+    $cached = null;
+    if (is_file($cacheFile)) {
+        $cached = json_decode((string) @file_get_contents($cacheFile), true) ?: null;
+    }
+    if (!$force && $cached && (time() - (int) ($cached['fetched_at'] ?? 0)) < $ttl) {
+        return ['cached' => true] + $cached;
+    }
+
+    $raw = null;
+    if (function_exists('curl_init')) {
+        $ch = curl_init('https://openrouter.ai/api/v1/models');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_USERAGENT => 'AfricaClaw-Admin/1.0',
+            CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        ]);
+        $res = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if (is_string($res) && $res !== '' && $code < 400) { $raw = $res; }
+    }
+    if ($raw === null) {
+        $ctx = stream_context_create(['http' => ['timeout' => 15, 'header' => "Accept: application/json\r\nUser-Agent: AfricaClaw-Admin/1.0\r\n"]]);
+        $res = @file_get_contents('https://openrouter.ai/api/v1/models', false, $ctx);
+        if (is_string($res) && $res !== '') { $raw = $res; }
+    }
+
+    $json = $raw ? json_decode($raw, true) : null;
+    if (!is_array($json['data'] ?? null)) {
+        if ($cached) { return ['cached' => true, 'stale' => true] + $cached; }
+        return ['error' => 'Não foi possível carregar o catálogo do OpenRouter agora. Tente novamente em instantes.'];
+    }
+
+    $models = [];
+    foreach ($json['data'] as $m) {
+        if (!is_array($m) || empty($m['id'])) { continue; }
+        $id = (string) $m['id'];
+        $name = (string) ($m['name'] ?? $id);
+        $desc = (string) ($m['description'] ?? '');
+        $pricing = is_array($m['pricing'] ?? null) ? $m['pricing'] : [];
+        $prompt = isset($pricing['prompt']) ? (float) $pricing['prompt'] : 0.0;
+        $completion = isset($pricing['completion']) ? (float) $pricing['completion'] : 0.0;
+        $free = $prompt <= 0 && $completion <= 0;
+        $arch = is_array($m['architecture'] ?? null) ? $m['architecture'] : [];
+        $modalities = array_values(array_filter(array_map('strval', (array) ($arch['input_modalities'] ?? ['text']))));
+        $c = classify_model($id, $name, $desc, $free, $modalities);
+        $descClean = preg_replace('/\s+/', ' ', $desc);
+        $descShort = function_exists('mb_substr') ? mb_substr($descClean, 0, 320) : substr($descClean, 0, 320);
+
+        $models[] = [
+            'id' => $id,
+            'name' => $name,
+            'description' => $descShort,
+            'provider' => explode('/', $id)[0],
+            'context' => (int) ($m['context_length'] ?? 0),
+            'prompt_price' => $prompt,
+            'completion_price' => $completion,
+            'free' => $free,
+            'modality' => implode('+', $modalities) ?: 'text',
+            'rating' => $c['rating'],
+            'freedom' => $c['freedom'],
+            'flags' => $c['flags'],
+        ];
+    }
+    usort($models, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+
+    $payload = ['fetched_at' => time(), 'total' => count($models), 'models' => $models];
+    @file_put_contents($cacheFile, json_encode($payload), LOCK_EX);
+    return ['cached' => false] + $payload;
 }
 
 $admin = require_admin($pdo, $SUPER_ADMIN_EMAIL);
@@ -227,6 +405,44 @@ if ($action === 'user_delete') {
     exit;
 }
 
+// Catálogo OpenRouter: busca, classificação e importação
+if ($action === 'or_models') {
+    $data = fetch_openrouter_catalog($dataDir . '/openrouter_models.json', !empty($_GET['refresh']));
+    if (isset($data['error'])) {
+        http_response_code(502);
+        echo json_encode(['ok' => false, 'error' => $data['error']]);
+        exit;
+    }
+    echo json_encode(['ok' => true] + $data);
+    exit;
+}
+
+if ($action === 'or_import') {
+    $items = $body['models'] ?? [];
+    if (!is_array($items) || !$items) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Nenhum modelo informado']);
+        exit;
+    }
+    $stmt = $pdo->prepare("INSERT INTO models_catalog (model_id, display_name, provider, base_url, is_free, enabled, rating, freedom, tags) VALUES (?, ?, 'openrouter', 'https://openrouter.ai/api/v1', ?, 1, ?, ?, ?) ON CONFLICT(model_id) DO UPDATE SET display_name=excluded.display_name, provider=excluded.provider, base_url=excluded.base_url, is_free=excluded.is_free, rating=excluded.rating, freedom=excluded.freedom, tags=excluded.tags");
+    $imported = 0;
+    foreach ($items as $it) {
+        $mid = trim((string) ($it['id'] ?? ''));
+        if ($mid === '') { continue; }
+        $stmt->execute([
+            $mid,
+            (string) ($it['name'] ?? $mid),
+            !empty($it['free']) ? 1 : 0,
+            (string) ($it['rating'] ?? 'L'),
+            (int) ($it['freedom'] ?? 0),
+            implode(',', array_map('strval', (array) ($it['flags'] ?? []))),
+        ]);
+        $imported++;
+    }
+    echo json_encode(['ok' => true, 'imported' => $imported]);
+    exit;
+}
+
 // Models CRUD
 if ($action === 'model_save') {
     $modelId = trim((string)($body['model_id'] ?? ''));
@@ -235,9 +451,12 @@ if ($action === 'model_save') {
     $baseUrl = trim((string)($body['base_url'] ?? ''));
     $isFree = !empty($body['is_free']) ? 1 : 0;
     $enabled = isset($body['enabled']) ? (!empty($body['enabled']) ? 1 : 0) : 1;
+    $rating = trim((string) ($body['rating'] ?? 'L')) ?: 'L';
+    $freedom = (int) ($body['freedom'] ?? 0);
+    $tags = implode(',', array_map('strval', (array) ($body['tags'] ?? [])));
     if ($modelId === '') { http_response_code(400); echo json_encode(['ok' => false, 'error' => 'model_id obrigatório']); exit; }
-    $stmt = $pdo->prepare("INSERT INTO models_catalog (model_id, display_name, provider, base_url, is_free, enabled) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(model_id) DO UPDATE SET display_name=excluded.display_name, provider=excluded.provider, base_url=excluded.base_url, is_free=excluded.is_free, enabled=excluded.enabled");
-    $stmt->execute([$modelId, $name, $provider, $baseUrl, $isFree, $enabled]);
+    $stmt = $pdo->prepare("INSERT INTO models_catalog (model_id, display_name, provider, base_url, is_free, enabled, rating, freedom, tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(model_id) DO UPDATE SET display_name=excluded.display_name, provider=excluded.provider, base_url=excluded.base_url, is_free=excluded.is_free, enabled=excluded.enabled, rating=excluded.rating, freedom=excluded.freedom, tags=excluded.tags");
+    $stmt->execute([$modelId, $name, $provider, $baseUrl, $isFree, $enabled, $rating, $freedom, $tags]);
     echo json_encode(['ok' => true]);
     exit;
 }
