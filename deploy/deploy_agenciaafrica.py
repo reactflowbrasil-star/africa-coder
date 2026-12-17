@@ -25,6 +25,7 @@ VIBE_FILES = [
     "coder/integrations.php",
     "coder/voice-input.js",
     "coder/thinking-orb.js",
+    "coder/dot-orb.js",
     "coder/agent-audio.js",
     "coder/prompt-tools.js",
     "coder/qr-camera.js",

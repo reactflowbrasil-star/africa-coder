@@ -390,7 +390,21 @@
   @keyframes introBarIn { to { opacity: 1; } }
   @keyframes introFill { to { width: 100%; } }
 
-  /* AI Loader Orb Component */
+  /* DotOrb — esfera de pontos com rótulo abaixo */
+  .dot-orb-box {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 10px 8px 6px;
+  }
+  .dot-orb {
+    width: var(--dot-size, 112px); height: var(--dot-size, 112px); display: block;
+  }
+  .dot-orb-label {
+    font-family: var(--sans); font-size: 13px; font-weight: 500; letter-spacing: .02em;
+    color: #34d399; line-height: 1; text-align: center; min-height: 13px;
+  }
+  .dot-orb-label::after { content: ''; }
+
+  /* AI Loader Orb Component (legado) */
   .ai-loader-wrap {
     display: flex; align-items: center; justify-content: center; padding: 18px 8px;
   }
@@ -973,12 +987,11 @@
 </head>
 <body>
 <div class="intro-splash" id="introSplash" title="Clique para entrar">
-  <div class="ai-loader-orb" id="introOrb" style="width:200px;height:200px;font-family:'Space Grotesk',sans-serif;font-size:18px;letter-spacing:.22em;transition:opacity .5s ease,transform .5s ease;">
-    <span class="ai-loader-letter" style="animation-delay:0.0s">C</span>
-    <span class="ai-loader-letter" style="animation-delay:0.1s">L</span>
-    <span class="ai-loader-letter" style="animation-delay:0.2s">A</span>
-    <span class="ai-loader-letter" style="animation-delay:0.3s">W</span>
-    <div class="ai-loader-circle"></div>
+  <div id="introOrb" style="transition:opacity .5s ease,transform .5s ease;">
+    <div class="dot-orb-box" style="--dot-size:200px;gap:14px;">
+      <canvas class="dot-orb" aria-hidden="true"></canvas>
+      <span class="dot-orb-label" style="font-size:15px;letter-spacing:.22em;font-family:'Space Grotesk',sans-serif;">CLAW</span>
+    </div>
   </div>
   <div class="intro-stage-text is-brand" id="introStageText" style="display:none;"></div>
   <div class="intro-bar" id="introBar" style="display:none;"><div class="intro-bar-fill" style="animation-duration:4.4s;"></div></div>
@@ -1425,11 +1438,12 @@
   </div>
 </div>
 
-<script src="agent-audio.js?v=20261216b"></script>
-<script src="prompt-tools.js?v=20261216b"></script>
-<script src="qr-camera.js?v=20261216b"></script>
-<script src="voice-input.js?v=20261216b"></script>
-<script src="thinking-orb.js?v=20261216b"></script>
+<script src="dot-orb.js?v=20261216c"></script>
+<script src="agent-audio.js?v=20261216c"></script>
+<script src="prompt-tools.js?v=20261216c"></script>
+<script src="qr-camera.js?v=20261216c"></script>
+<script src="voice-input.js?v=20261216c"></script>
+<script src="thinking-orb.js?v=20261216c"></script>
 <script>
 const app = document.getElementById('app');
 const sidebar = document.getElementById('sidebar');
@@ -2026,10 +2040,8 @@ window.copyBotMsg = function(btn) {
 };
 
 function aiLoaderHtml(text = 'Gerando') {
-  const spans = text.split('').map((ch, idx) =>
-    `<span class="ai-loader-letter" style="animation-delay:${(idx * 0.1).toFixed(1)}s">${ch === ' ' ? '&nbsp;' : escapeHtml(ch)}</span>`
-  ).join('');
-  return `<div class="ai-loader-wrap"><div class="ai-loader-orb">${spans}<div class="ai-loader-circle"></div></div></div>`;
+  if (window.DotOrb) return window.DotOrb.html(text, 112);
+  return `<div class="ai-loader-wrap"><div class="ai-loader-orb"><span class="ai-loader-letter">${escapeHtml(text)}</span></div></div>`;
 }
 
 function refreshBotLabels() {
