@@ -111,6 +111,17 @@
 
   /* Welcome / Empty State */
   .stage { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Sonar Grid (fundo do hero) */
+  .stage { position: relative; }
+  .sonar-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; display: block;
+    opacity: 1; transition: opacity .45s ease;
+  }
+  .stage:not(.empty) .sonar-canvas { opacity: 0; }
+  .stage > *:not(.sonar-canvas) { position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) { .sonar-canvas { opacity: .7; } }
   .stage.empty { justify-content: center; align-items: center; padding: 0 16px 60px; }
   .welcome {
     display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -1053,6 +1064,7 @@
 
     <div class="main-body">
     <section class="stage empty" id="stage">
+      <canvas class="sonar-canvas" id="stageSonar" data-sonar data-sonar-active=".stage.empty" aria-hidden="true"></canvas>
       <div class="welcome">
         <svg class="welcome-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.7L21 7.5l-5.2 4.5L21 16.5l-6.9-1.2L12 22l-2.1-6.7L3 16.5l5.2-4.5L3 7.5l6.9 1.2z"/></svg>
         <h1 id="greeting">Olá, Operador</h1>
@@ -1472,6 +1484,7 @@
 
 <script src="dot-orb.js?v=20261216c"></script>
 <script src="composer.js?v=20261216d"></script>
+<script src="sonar-grid.js?v=20261216e"></script>
 <script src="agent-audio.js?v=20261216c"></script>
 <script src="prompt-tools.js?v=20261216c"></script>
 <script src="qr-camera.js?v=20261216c"></script>
