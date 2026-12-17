@@ -48,7 +48,7 @@ if (preg_match('#/(v1|openai)$#i', $base) && strpos($path, '/v1/') === 0) {
     $url = $base . $path;
 }
 
-$isStream = ($method === 'POST' && strpos($raw, '"stream":true') !== false);
+$isStream = ($method === 'POST' && preg_match('/"stream"\s*:\s*true/i', $raw) === 1);
 
 $headers = [
     'Content-Type: application/json',
