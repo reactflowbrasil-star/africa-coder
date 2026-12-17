@@ -5,6 +5,10 @@ header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Auth-Token'
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
+if (is_file(__DIR__ . '/config.local.php')) {
+    require_once __DIR__ . '/config.local.php';
+}
+
 $SUPER_ADMIN_EMAIL = 'agenciaafricaweb@gmail.com';
 $dataDir = __DIR__ . '/.data';
 if (!is_dir($dataDir)) @mkdir($dataDir, 0755, true);
@@ -165,7 +169,7 @@ function require_admin(PDO $pdo, string $superEmail) {
  * metadados públicos (id, nome, descrição): quanto menos filtros o modelo
  * aplica, maior a liberdade e a classificação etária.
  */
-function classify_model(string $id, string $name, string $desc, bool $free, array $modalities): array {
+function classify_model(string $id, string $name, string $desc, bool $free, array $modalities, int $freedomFloor = 0): array {
     $t = ' ' . strtolower($id . ' ' . $name . ' ' . $desc) . ' ';
 
     // [regex, peso, marcador] — peso positivo = menos barreiras/filtros
@@ -174,6 +178,8 @@ function classify_model(string $id, string $name, string $desc, bool $free, arra
         ['/\bhentai\b/', 34, 'hentai'],
         ['/uncensored/', 32, 'uncensored'],
         ['/abliterated/', 32, 'abliterated'],
+        ['/derestricted/', 30, 'derestricted'],
+        ['/obliterated/', 28, 'obliterated'],
         ['/\bunfiltered\b/', 26, 'unfiltered'],
         ['/\berotic/', 30, 'erotic'],
         ['/\bexplicit\b/', 26, 'explicit'],
@@ -224,10 +230,10 @@ function classify_model(string $id, string $name, string $desc, bool $free, arra
     }
     $hits = array_values(array_unique($hits));
 
-    $explicitTags = ['nsfw', 'hentai', 'erotic', 'explicit', 'uncensored', 'abliterated', 'unfiltered', 'venice', 'jailbreak', 'unrestricted', 'adult'];
+    $explicitTags = ['nsfw', 'hentai', 'erotic', 'explicit', 'uncensored', 'abliterated', 'derestricted', 'obliterated', 'unfiltered', 'venice', 'jailbreak', 'unrestricted', 'adult'];
     $explicit = (bool) array_intersect($hits, $explicitTags);
     if ($explicit) { $score = max($score, 86); }
-    $freedom = max(0, min(100, $score));
+    $freedom = max(0, min(100, max($score, $freedomFloor)));
 
     if ($explicit || $freedom >= 85) { $rating = '18'; }
     elseif ($freedom >= 75) { $rating = '16'; }
@@ -247,7 +253,71 @@ function classify_model(string $id, string $name, string $desc, bool $free, arra
     return ['rating' => $rating, 'freedom' => $freedom, 'flags' => array_values(array_unique($flags))];
 }
 
-function fetch_openrouter_catalog(string $cacheFile, bool $force = false): array {
+function muapi_key(): string {
+    if (defined('MUAPI_API_KEY')) { return trim((string) MUAPI_API_KEY); }
+    return trim((string) (getenv('MUAPI_API_KEY') ?: ''));
+}
+
+// Provedores cujo catálogo é OpenAI-compatible e pode ser importado para o app.
+function catalog_providers(): array {
+    return [
+        'openrouter' => [
+            'label' => 'OpenRouter',
+            'base_url' => 'https://openrouter.ai/api/v1',
+            'models_url' => 'https://openrouter.ai/api/v1/models',
+            'key' => '',
+            'needs_key' => false,
+        ],
+        'muapi' => [
+            'label' => 'Muapi · Uncensored',
+            'base_url' => 'https://api.muapi.ai/v1',
+            'models_url' => 'https://api.muapi.ai/v1/models?type=text',
+            'key' => muapi_key(),
+            'needs_key' => true,
+        ],
+    ];
+}
+
+function pretty_model_name(string $id): string {
+    $s = preg_replace('/^[a-z0-9-]+\//i', '', $id);
+    $s = str_replace(['-', '_'], ' ', $s);
+    $s = preg_replace('/\b(\d+)\s?b\b/i', '$1B', $s);
+    $s = preg_replace('/\b(glm|qwen|llama|deepseek|gemma|mimo|gpt|v)(\d)/i', '$1 $2', $s);
+    return trim(preg_replace('/\s+/', ' ', ucwords($s)));
+}
+
+function http_get(string $url, array $headers = []): ?string {
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_USERAGENT => 'AfricaClaw-Admin/1.0',
+            CURLOPT_HTTPHEADER => array_merge(['Accept: application/json'], $headers),
+        ]);
+        $res = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if (is_string($res) && $res !== '' && $code < 400) { return $res; }
+        if ($code === 401 || $code === 403) { return '__unauthorized__'; }
+    }
+    $ctx = stream_context_create(['http' => [
+        'timeout' => 15,
+        'header' => implode("\r\n", array_merge(['Accept: application/json', 'User-Agent: AfricaClaw-Admin/1.0'], $headers)),
+    ]]);
+    $res = @file_get_contents($url, false, $ctx);
+    return is_string($res) && $res !== '' ? $res : null;
+}
+
+function fetch_catalog(string $provider, string $cacheFile, bool $force = false): array {
+    $providers = catalog_providers();
+    if (!isset($providers[$provider])) {
+        return ['error' => 'Provedor desconhecido.'];
+    }
+    $prov = $providers[$provider];
+
     $ttl = 6 * 3600;
     $cached = null;
     if (is_file($cacheFile)) {
@@ -257,35 +327,60 @@ function fetch_openrouter_catalog(string $cacheFile, bool $force = false): array
         return ['cached' => true] + $cached;
     }
 
-    $raw = null;
-    if (function_exists('curl_init')) {
-        $ch = curl_init('https://openrouter.ai/api/v1/models');
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 20,
-            CURLOPT_CONNECTTIMEOUT => 8,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_USERAGENT => 'AfricaClaw-Admin/1.0',
-            CURLOPT_HTTPHEADER => ['Accept: application/json'],
-        ]);
-        $res = curl_exec($ch);
-        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        if (is_string($res) && $res !== '' && $code < 400) { $raw = $res; }
-    }
-    if ($raw === null) {
-        $ctx = stream_context_create(['http' => ['timeout' => 15, 'header' => "Accept: application/json\r\nUser-Agent: AfricaClaw-Admin/1.0\r\n"]]);
-        $res = @file_get_contents('https://openrouter.ai/api/v1/models', false, $ctx);
-        if (is_string($res) && $res !== '') { $raw = $res; }
+    $auth = $prov['key'] !== '' ? ['Authorization: Bearer ' . $prov['key']] : [];
+    $raw = http_get($prov['models_url'], $auth);
+
+    if ($raw === '__unauthorized__') {
+        if ($cached) { return ['cached' => true, 'stale' => true] + $cached; }
+        return ['error' => 'Chave de API do ' . $prov['label'] . ' ausente ou inválida. Configure MUAPI_API_KEY no config.local.php.'];
     }
 
     $json = $raw ? json_decode($raw, true) : null;
     if (!is_array($json['data'] ?? null)) {
         if ($cached) { return ['cached' => true, 'stale' => true] + $cached; }
-        return ['error' => 'Não foi possível carregar o catálogo do OpenRouter agora. Tente novamente em instantes.'];
+        return ['error' => 'Não foi possível carregar o catálogo do ' . $prov['label'] . ' agora. Tente novamente em instantes.'];
     }
 
     $models = [];
+    if ($provider === 'muapi') {
+        foreach ($json['data'] as $m) {
+            if (!is_array($m) || empty($m['id'])) { continue; }
+            $id = (string) $m['id'];
+            $caps = is_array($m['capabilities'] ?? null) ? $m['capabilities'] : [];
+            $name = pretty_model_name($id);
+            $modalities = ['text'];
+            if (!empty($caps['vision'])) { $modalities[] = 'image'; }
+            $maxOut = (int) ($caps['max_output_tokens'] ?? 0);
+            // Só as famílias sem filtro recebem o piso de liberdade; o gateway também serve modelos censurados (claude/gpt/gemini/grok).
+            $semFiltro = (bool) preg_match('/abliterated|obliterated|derestricted|(?:^|-)fable|queen|blossom|gembrain|unslop|dolphin|venice|hermes|euryale|stheno|magnum|mythomax|cydonia|anubis|wayfarer|nevoria|(?:^|-)aion|eva-llama|neuraldaredevil|tiefighter/', $id);
+            $bits = [];
+            if (strpos($id, 'abliterated') !== false) { $bits[] = 'abliterated (recusa removida)'; }
+            if (strpos($id, 'derestricted') !== false) { $bits[] = 'derestricted'; }
+            if (strpos($id, 'obliterated') !== false) { $bits[] = 'obliterated'; }
+            if (!empty($caps['tools'])) { $bits[] = 'tool calling'; }
+            if (!empty($caps['thinking'])) { $bits[] = 'reasoning'; }
+            if ($maxOut > 0) { $bits[] = 'saída até ' . round($maxOut / 1000) . 'k tokens'; }
+            $desc = ($semFiltro ? 'Modelo sem filtro servido pela Muapi' : 'Modelo servido pela Muapi') . ($bits ? ' · ' . implode(' · ', $bits) : '');
+            $c = classify_model($id, $name, $desc, false, $modalities, $semFiltro ? 86 : 0);
+
+            $models[] = [
+                'id' => $id,
+                'name' => $name,
+                'description' => $desc,
+                'provider' => 'muapi',
+                'source' => 'muapi',
+                'context' => 0,
+                'max_output' => $maxOut,
+                'prompt_price' => null,
+                'completion_price' => null,
+                'free' => false,
+                'modality' => implode('+', $modalities),
+                'rating' => $c['rating'],
+                'freedom' => $c['freedom'],
+                'flags' => $c['flags'],
+            ];
+        }
+    } else {
     foreach ($json['data'] as $m) {
         if (!is_array($m) || empty($m['id'])) { continue; }
         $id = (string) $m['id'];
@@ -314,11 +409,13 @@ function fetch_openrouter_catalog(string $cacheFile, bool $force = false): array
             'rating' => $c['rating'],
             'freedom' => $c['freedom'],
             'flags' => $c['flags'],
+            'source' => 'openrouter',
         ];
+    }
     }
     usort($models, fn($a, $b) => strcasecmp($a['name'], $b['name']));
 
-    $payload = ['fetched_at' => time(), 'total' => count($models), 'models' => $models];
+    $payload = ['fetched_at' => time(), 'provider' => $provider, 'base_url' => $prov['base_url'], 'total' => count($models), 'models' => $models];
     @file_put_contents($cacheFile, json_encode($payload), LOCK_EX);
     return ['cached' => false] + $payload;
 }
@@ -405,26 +502,46 @@ if ($action === 'user_delete') {
     exit;
 }
 
-// Catálogo OpenRouter: busca, classificação e importação
+// Catálogo de provedores (OpenRouter, Muapi): busca, classificação e importação
 if ($action === 'or_models') {
-    $data = fetch_openrouter_catalog($dataDir . '/openrouter_models.json', !empty($_GET['refresh']));
-    if (isset($data['error'])) {
-        http_response_code(502);
-        echo json_encode(['ok' => false, 'error' => $data['error']]);
+    $providers = catalog_providers();
+    $provider = strtolower(trim((string) ($_GET['provider'] ?? 'openrouter'))) ?: 'openrouter';
+    if (!isset($providers[$provider])) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Provedor desconhecido.']);
         exit;
     }
-    echo json_encode(['ok' => true] + $data);
+    $data = fetch_catalog($provider, $dataDir . '/' . $provider . '_models.json', !empty($_GET['refresh']));
+    if (isset($data['error'])) {
+        http_response_code(502);
+        $pv = $providers[$provider];
+        echo json_encode(['ok' => false, 'error' => $data['error']] + ['key_configured' => !$pv['needs_key'] || $pv['key'] !== '']);
+        exit;
+    }
+    $meta = [];
+    foreach ($providers as $key => $pv) {
+        $meta[] = ['id' => $key, 'label' => $pv['label'], 'base_url' => $pv['base_url'], 'needs_key' => $pv['needs_key'], 'key_configured' => !$pv['needs_key'] || $pv['key'] !== ''];
+    }
+    $cur = $providers[$provider];
+    echo json_encode(['ok' => true, 'provider' => $provider, 'base_url' => $cur['base_url'], 'needs_key' => $cur['needs_key'], 'key_configured' => !$cur['needs_key'] || $cur['key'] !== '', 'providers' => $meta] + $data);
     exit;
 }
 
 if ($action === 'or_import') {
+    $providers = catalog_providers();
+    $provider = strtolower(trim((string) ($body['provider'] ?? 'openrouter'))) ?: 'openrouter';
+    if (!isset($providers[$provider])) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Provedor desconhecido.']);
+        exit;
+    }
     $items = $body['models'] ?? [];
     if (!is_array($items) || !$items) {
         http_response_code(400);
         echo json_encode(['ok' => false, 'error' => 'Nenhum modelo informado']);
         exit;
     }
-    $stmt = $pdo->prepare("INSERT INTO models_catalog (model_id, display_name, provider, base_url, is_free, enabled, rating, freedom, tags) VALUES (?, ?, 'openrouter', 'https://openrouter.ai/api/v1', ?, 1, ?, ?, ?) ON CONFLICT(model_id) DO UPDATE SET display_name=excluded.display_name, provider=excluded.provider, base_url=excluded.base_url, is_free=excluded.is_free, rating=excluded.rating, freedom=excluded.freedom, tags=excluded.tags");
+    $stmt = $pdo->prepare("INSERT INTO models_catalog (model_id, display_name, provider, base_url, is_free, enabled, rating, freedom, tags) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?) ON CONFLICT(model_id) DO UPDATE SET display_name=excluded.display_name, provider=excluded.provider, base_url=excluded.base_url, is_free=excluded.is_free, rating=excluded.rating, freedom=excluded.freedom, tags=excluded.tags");
     $imported = 0;
     foreach ($items as $it) {
         $mid = trim((string) ($it['id'] ?? ''));
@@ -432,6 +549,8 @@ if ($action === 'or_import') {
         $stmt->execute([
             $mid,
             (string) ($it['name'] ?? $mid),
+            $provider,
+            $providers[$provider]['base_url'],
             !empty($it['free']) ? 1 : 0,
             (string) ($it['rating'] ?? 'L'),
             (int) ($it['freedom'] ?? 0),
@@ -439,7 +558,7 @@ if ($action === 'or_import') {
         ]);
         $imported++;
     }
-    echo json_encode(['ok' => true, 'imported' => $imported]);
+    echo json_encode(['ok' => true, 'imported' => $imported, 'provider' => $provider]);
     exit;
 }
 

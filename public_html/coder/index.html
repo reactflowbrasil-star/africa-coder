@@ -1408,6 +1408,7 @@
         <option value="openrouter">OpenRouter</option>
         <option value="openai">OpenAI</option>
         <option value="notrack">NoTrack.ai (Uncensored)</option>
+        <option value="muapi">Muapi · Abliterated (Uncensored)</option>
         <option value="custom">Personalizado (OpenAI-compatible)</option>
       </select>
     </div>
@@ -1619,6 +1620,7 @@ const PRESET_URLS = {
   openrouter: 'https://openrouter.ai/api/v1',
   openai: 'https://api.openai.com/v1',
   notrack: 'https://api.notrack.ai/v1',
+  muapi: 'https://api.muapi.ai/v1',
   custom: ''
 };
 
@@ -1769,8 +1771,10 @@ async function detectModels(showStatus = false) {
   if (baseUrl) h['X-Upstream-Url'] = baseUrl;
   if (key) h['X-Api-Key'] = key;
 
+  // Muapi lista imagens e texto em /v1/models; só texto serve para o chat.
+  const modelsPath = /muapi\.ai/i.test(baseUrl) ? '/v1/models?type=text' : '/v1/models';
   try {
-    const r = await fetch('api.php?p=/v1/models', { headers: h });
+    const r = await fetch('api.php?p=' + encodeURIComponent(modelsPath), { headers: h });
     const d = await r.json();
     const raw = d.data || d.models || [];
     if (!Array.isArray(raw) || raw.length === 0) {
@@ -1846,6 +1850,18 @@ const FREE_PROVIDER_DEFAULTS = {
     models: [
       { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B (Groq Free)' },
       { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B Instant (Groq Free)' }
+    ],
+    autoConnect: false
+  },
+  muapi: {
+    url: 'https://api.muapi.ai/v1',
+    helpText: 'Obter chave Muapi (abliterated) ↗',
+    helpUrl: 'https://muapi.ai/access-keys',
+    models: [
+      { id: 'qwen-3-8-27b-abliterated', label: 'Qwen 3 27B Abliterated' },
+      { id: 'llama-3-3-70b-abliterated', label: 'Llama 3.3 70B Abliterated' },
+      { id: 'abliterated-model-large-v2', label: 'Abliterated Model Large V2' },
+      { id: 'deepseek-r1-llama-70b-abliterated', label: 'DeepSeek R1 70B Abliterated' }
     ],
     autoConnect: false
   },

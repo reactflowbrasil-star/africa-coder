@@ -4,19 +4,20 @@ header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Upstream-Ur
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
-if (file_exists(__DIR__ . '/config.local.php')) {
+$DEFAULT_UPSTREAM = 'https://generativelanguage.googleapis.com/v1beta/openai';
+if (is_file(__DIR__ . '/config.local.php')) {
     require_once __DIR__ . '/config.local.php';
 }
-
-$DEFAULT_UPSTREAM = defined('DEFAULT_UPSTREAM') ? DEFAULT_UPSTREAM : (getenv('DEFAULT_UPSTREAM') ?: 'https://generativelanguage.googleapis.com/v1beta/openai');
-$DEFAULT_API_KEY  = defined('DEFAULT_API_KEY')  ? DEFAULT_API_KEY  : (getenv('GEMINI_API_KEY') ?: '');
-
+$DEFAULT_API_KEY = defined('DEFAULT_API_KEY') ? DEFAULT_API_KEY : (getenv('GEMINI_API_KEY') ?: '');
+$OPENHANDS_UPSTREAM = 'https://llm-proxy.app.all-hands.dev/v1';
+$OPENHANDS_API_KEY = defined('OPENHANDS_API_KEY') ? OPENHANDS_API_KEY : (getenv('OPENHANDS_API_KEY') ?: '');
+$MUAPI_API_KEY = defined('MUAPI_API_KEY') ? MUAPI_API_KEY : (getenv('MUAPI_API_KEY') ?: '');
 $path = $_GET['p'] ?? '/v1/models';
 if ($path[0] !== '/') { $path = '/' . $path; }
 
 if ($path === '/health') {
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['status' => 'ok', 'provider' => 'gemini']);
+    echo json_encode(['status' => 'ok', 'provider' => 'gemini', 'muapi' => $MUAPI_API_KEY !== '']);
     exit;
 }
 
@@ -26,8 +27,33 @@ $apiKey = trim($_SERVER['HTTP_X_API_KEY'] ?? '');
 $method = $_SERVER['REQUEST_METHOD'];
 $raw = file_get_contents('php://input');
 
+// Auto-inject server-side OpenHands key when OpenHands provider is selected without a custom key
+if ($customBase !== '' && stripos($customBase, 'all-hands.dev') !== false && $apiKey === '' && $OPENHANDS_API_KEY !== '') {
+    $apiKey = $OPENHANDS_API_KEY;
+}
+
+// Muapi: usa a chave da casa quando o cliente não envia a própria
+if ($customBase !== '' && stripos($customBase, 'muapi.ai') !== false && $apiKey === '' && $MUAPI_API_KEY !== '') {
+    $apiKey = $MUAPI_API_KEY;
+}
+
+// Automatic fallback: if user picked OpenRouter/Groq/OpenAI without an API key on chat POST,
+// automatically route to the default Gemini backend so it never fails with Missing Authentication header.
 $needsKey = ($customBase !== '' && preg_match('#(openrouter\.ai|groq\.com|openai\.com|notrack\.ai)#i', $customBase));
-if ($method === 'POST' && $needsKey && $apiKey === '') {
+// Auto-route multimodal (image/PDF) requests to Gemini 2.5 Flash if current model is text-only
+$hasMultimodal = ($method === 'POST' && strpos($raw, '"type":"image_url"') !== false);
+$decodedReq = ($method === 'POST') ? json_decode($raw, true) : null;
+$reqModel = is_array($decodedReq) ? strtolower((string)($decodedReq['model'] ?? '')) : '';
+$isVisionModel = (bool)preg_match('#(gemini|gpt-4o|gpt-5|claude-3|claude-4|claude-sonnet|vision|vl|pixtral|llava)#i', $reqModel);
+
+if (($hasMultimodal && !$isVisionModel) || (stripos($customBase, 'openrouter.ai') !== false && $reqModel === 'gemini-2.5-flash')) {
+    $base = $DEFAULT_UPSTREAM;
+    $apiKey = $DEFAULT_API_KEY;
+    if (is_array($decodedReq)) {
+        $decodedReq['model'] = 'gemini-2.5-flash';
+        $raw = json_encode($decodedReq);
+    }
+} else if ($method === 'POST' && $needsKey && $apiKey === '') {
     $base = $DEFAULT_UPSTREAM;
     $apiKey = $DEFAULT_API_KEY;
     $decoded = json_decode($raw, true);

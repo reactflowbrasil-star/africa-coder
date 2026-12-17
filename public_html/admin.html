@@ -53,6 +53,11 @@
   .or-head p { font-size: 12.5px; color: var(--muted); margin-top: 4px; max-width: 62ch; line-height: 1.5; }
   .or-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .or-status { font-size: 11.5px; color: var(--muted); }
+  .or-prov { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .prov-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; transition: .15s; }
+  .prov-btn:hover { color: var(--text); border-color: var(--accent); }
+  .prov-btn.active { background: var(--accent); border-color: var(--accent); color: #2b1004; }
+  .or-warn { font-size: 11.5px; color: #e8b06b; margin-bottom: 10px; }
   .or-filters { display: grid; grid-template-columns: minmax(190px, 2fr) repeat(4, minmax(118px, 1fr)); gap: 8px; margin-bottom: 10px; }
   .or-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
   .or-list { display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
@@ -128,15 +133,21 @@
   <div class="card panel" id="p-models" style="display:none;">
     <div class="or-head">
       <div>
-        <h3>Catálogo OpenRouter</h3>
-        <p>Busque e classifique os modelos do OpenRouter por liberdade (menos barreiras, filtros e censura) e classificação indicativa. A nota é estimada pelos metadados públicos do modelo.</p>
+        <h3>Catálogo de provedores</h3>
+        <p>Busque e classifique os modelos por liberdade (menos barreiras, filtros e censura) e classificação indicativa. A nota é estimada pelos metadados públicos do modelo.</p>
+        <div class="or-prov" id="orProviders">
+          <button class="prov-btn active" type="button" data-or-prov="openrouter">OpenRouter</button>
+          <button class="prov-btn" type="button" data-or-prov="muapi">Muapi · Uncensored</button>
+        </div>
       </div>
       <div class="or-head-actions">
         <span class="or-status" id="orStatus">—</span>
         <button class="btn-sm" id="btnOrAddFiltered" title="Adiciona ao app todos os modelos que passam nos filtros atuais">＋ Adicionar filtrados</button>
-        <button class="btn-sm" id="btnOrRefresh" title="Recarrega o catálogo do OpenRouter">↻ Atualizar</button>
+        <button class="btn-sm" id="btnOrRefresh" title="Recarrega o catálogo do provedor selecionado">↻ Atualizar</button>
       </div>
     </div>
+
+    <div class="or-warn" id="orWarn" style="display:none;"></div>
 
     <div class="or-filters">
       <input id="orSearch" placeholder="🔍 Buscar por nome, id, provedor ou descrição…" autocomplete="off" />
@@ -389,7 +400,7 @@ window.activateLic = async code => {
 window.revokeLic = async id => { await api('license_revoke', { id }); loadDashboard(); };
 
 /* ── Catálogo OpenRouter: busca, filtros e classificação ── */
-const OR = { models: [], loaded: false, loading: false };
+const OR = { models: [], loaded: false, loading: false, provider: 'openrouter', keyConfigured: true, providers: [] };
 const RATING_RANK = { L: 0, 10: 10, 12: 12, 14: 14, 16: 16, 18: 18 };
 
 function esc(v) {
@@ -404,12 +415,16 @@ function freedomBar(v) {
   const n = Math.max(0, Math.min(100, Number(v) || 0));
   return `<span class="fbar" title="Liberdade ${n}/100 (menos barreiras e censura)"><i style="width:${n}%"></i></span> <span style="font-size:11px;color:var(--muted)">${n}</span>`;
 }
-function fmtContext(n) {
-  n = Number(n) || 0;
-  return n ? (n >= 1000 ? Math.round(n / 1000) + 'k ctx' : n + ' ctx') : 'ctx —';
+function fmtContext(m) {
+  const ctx = Number(m.context) || 0;
+  if (ctx) return ctx >= 1000 ? Math.round(ctx / 1000) + 'k ctx' : ctx + ' ctx';
+  const out = Number(m.max_output) || 0;
+  return out ? Math.round(out / 1000) + 'k saída' : 'ctx —';
 }
 function fmtPrice(m) {
-  return m.free ? 'Grátis' : 'US$ ' + (Number(m.prompt_price) * 1e6).toFixed(2) + '/M';
+  if (m.free) return 'Grátis';
+  const p = Number(m.prompt_price);
+  return Number.isFinite(p) && m.prompt_price !== null ? 'US$ ' + (p * 1e6).toFixed(2) + '/M' : 'pago por token';
 }
 function inAppIds() {
   return new Set(((state && state.models) || []).map(m => m.model_id));
@@ -466,7 +481,7 @@ function renderOr() {
         '<code>' + esc(m.id) + '</code>' +
         '<div class="or-meta">' + rateBadge(m.rating) + freedomBar(m.freedom) +
           '<span class="tag">' + fmtPrice(m) + '</span>' +
-          '<span class="tag">' + fmtContext(m.context) + '</span>' +
+          '<span class="tag">' + fmtContext(m) + '</span>' +
           '<span class="tag">' + esc(m.modality) + '</span>' + flags +
         '</div>' +
         (m.description ? '<div class="or-desc">' + esc(m.description) + '</div>' : '') +
@@ -476,15 +491,28 @@ function renderOr() {
   }).join('');
 }
 
+function provLabel(id) {
+  const p = (OR.providers || []).find(x => x.id === id);
+  return p ? p.label : id;
+}
+
 async function loadOr(refresh) {
   if (OR.loading) return;
   OR.loading = true;
   const st = document.getElementById('orStatus');
-  if (st) st.textContent = 'Carregando catálogo do OpenRouter…';
+  if (st) st.textContent = 'Carregando catálogo do ' + provLabel(OR.provider) + '…';
   try {
-    const d = await api('or_models', null, refresh ? '&refresh=1' : '');
+    const d = await api('or_models', null, '&provider=' + encodeURIComponent(OR.provider) + (refresh ? '&refresh=1' : ''));
     OR.models = d.models || [];
+    OR.providers = d.providers || OR.providers;
+    OR.keyConfigured = d.key_configured !== false;
     OR.loaded = true;
+    const warn = document.getElementById('orWarn');
+    if (warn) {
+      const needsKey = !OR.keyConfigured;
+      warn.textContent = needsKey ? 'Catálogo público: dá para listar e importar, mas para conversar com ' + provLabel(OR.provider) + ' é preciso definir MUAPI_API_KEY no config.local.php do servidor.' : '';
+      warn.style.display = needsKey ? '' : 'none';
+    }
     if (st) {
       const when = d.fetched_at ? new Date(d.fetched_at * 1000).toLocaleString('pt-BR') : '';
       const source = d.stale ? 'cache antigo' : (d.cached ? 'cache' : 'atualizado');
@@ -499,9 +527,19 @@ async function loadOr(refresh) {
   }
 }
 
+function setOrProvider(provider) {
+  if (!provider || provider === OR.provider) return;
+  OR.provider = provider;
+  OR.models = [];
+  OR.loaded = false;
+  document.querySelectorAll('#orProviders .prov-btn').forEach(b => b.classList.toggle('active', b.dataset.orProv === provider));
+  renderOr();
+  loadOr(false);
+}
+
 async function importOr(models) {
   if (!models.length) return;
-  await api('or_import', { models });
+  await api('or_import', { models, provider: OR.provider });
   await loadDashboard();
   renderOr();
 }
@@ -517,6 +555,10 @@ document.getElementById('btnOrAddFiltered').onclick = () => {
   importOr(orFiltered().filter(m => !inApp.has(m.id)));
 };
 document.getElementById('btnOrRefresh').onclick = () => loadOr(true);
+document.getElementById('orProviders').addEventListener('click', e => {
+  const btn = e.target.closest('[data-or-prov]');
+  if (btn) setOrProvider(btn.dataset.orProv);
+});
 ['orSearch', 'orRating', 'orFreedom', 'orPrice', 'orSort'].forEach(id => {
   const el = document.getElementById(id);
   let timer = 0;
